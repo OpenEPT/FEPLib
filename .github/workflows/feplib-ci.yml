@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0
+name: FEPLib CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  ARM_GCC_RELEASE: '14.2.Rel1'
+  FREERTOS_KERNEL_TAG: 'V11.1.0'
+
+jobs:
+  host:
+    name: Unit tests + Linux port (gcc)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and run unit tests
+        run: |
+          cmake -S Source/FEPLib -B build/tests -DFEPLIB_BUILD_TESTS=ON
+          cmake --build build/tests
+          ctest --test-dir build/tests --output-on-failure
+
+      - name: Build Linux example (strict warnings)
+        run: |
+          cmake -S Source/Examples/Linux/feplib_linux_example -B build/linux \
+                -DCMAKE_C_FLAGS="-Wall -Wextra -Wpedantic -Wshadow -Werror"
+          cmake --build build/linux
+
+  cross:
+    name: Bare-metal / FreeRTOS cross-compile (arm-none-eabi-gcc)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install arm-none-eabi-gcc
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: ${{ env.ARM_GCC_RELEASE }}
+
+      - name: Fetch FreeRTOS kernel
+        run: git clone --depth 1 --branch "$FREERTOS_KERNEL_TAG" https://github.com/FreeRTOS/FreeRTOS-Kernel.git "$RUNNER_TEMP/FreeRTOS-Kernel"
+
+      - name: Cross-compile checks
+        run: FREERTOS_DIR="$RUNNER_TEMP/FreeRTOS-Kernel" Scripts/check_cross_compile.sh
+
+  arduino:
+    name: Arduino example (PlatformIO, ESP-12E)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('Source/Examples/Arduino/**/platformio.ini') }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Build
+        run: |
+          pip install --upgrade platformio
+          pio run -d Source/Examples/Arduino/Esp12e_udp_example

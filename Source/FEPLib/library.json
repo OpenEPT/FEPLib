@@ -1,0 +1,24 @@
+{
+  "name": "FEPLib",
+  "version": "2.0.0",
+  "description": "OpenEPT Firmware Energy Profiling Library: mark energy points on an OpenEPT Energy Profiler Probe from firmware.",
+  "keywords": "openept, energy, power, profiling, low-power, measurement",
+  "homepage": "https://www.openept.net",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OpenEPT/FEPLib.git"
+  },
+  "frameworks": "*",
+  "platforms": "*",
+  "headers": ["feplib.h", "feplib_port_arduino.h"],
+  "build": {
+    "includeDir": "include",
+    "srcDir": ".",
+    "srcFilter": ["-<*>", "+<src/feplib.c>", "+<port/arduino/feplib_port_arduino.cpp>"],
+    "flags": ["-I port/arduino"]
+  },
+  "export": {
+    "include": ["include", "src", "compat", "port", "library.json"]
+  }
+}
