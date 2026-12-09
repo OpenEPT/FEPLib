@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * AD-APARD32690-SL without a probe: FEPLib talks to Scripts/probe_emulator.py on the PC.
+ *
+ * Selected with -DFILE_SUFFIX=emulator (together with prj_emulator.conf).
+ *
+ *   Probe link  UART0 on the SWD connector P9 (jumpers P55 and P50 in position 2-3).
+ *               A MAX32625PICO on P9 exposes it as a virtual COM port, so the USB
+ *               cable you flash with is the only connection needed.
+ *   SYNC        blue user LED P2.1 (watch it blink)
+ *
+ * The Zephyr console is disabled in prj_emulator.conf because it shares UART0.
+ */
+
+/ {
+	zephyr,user {
+		feplib-uart = <&uart0>;
+		feplib-sync-gpios = <&gpio2 1 GPIO_ACTIVE_HIGH>;
+	};
+};

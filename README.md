@@ -55,13 +55,13 @@ UART: 115200 baud, 8N1. See [Documentation/Protocol.md](Documentation/Protocol.m
 | `Source/FEPLib/src` | Portable protocol core |
 | `Source/FEPLib/port` | Ports and OS layers (see below) |
 | `Source/FEPLib/compat` | FEPLib 1.x `OpenEPT_ED_*` compatibility API |
-| `Source/FEPLib/test` | Host unit tests (mock port) |
+| `Source/FEPLib/test` | Host unit tests (mock port); `zephyr/`: Zephyr port tests against a probe emulator |
 | `Source/FEPLib/CMakeLists.txt`, `library.json` | CMake and PlatformIO integration |
 | `Source/Examples` | Example projects, grouped by environment |
 | `zephyr/module.yml` | Makes the repository a Zephyr module |
 | `Documentation` | Integration, porting and protocol guides, contributor guide, Doxygen configuration |
-| `Scripts` | Helper scripts (cross-compile checks used by CI) |
-| `.github/workflows` | CI: unit tests, Linux build, arm-none-eabi cross-compile, PlatformIO build |
+| `Scripts` | Cross-compile checks used by CI; `probe_emulator.py`, a PC stand-in for the probe |
+| `.github/workflows` | CI: unit tests, Linux build, arm-none-eabi cross-compile, PlatformIO build, Zephyr tests and board builds |
 
 ## Ports (`Source/FEPLib/port`)
 
@@ -80,7 +80,7 @@ UART: 115200 baud, 8N1. See [Documentation/Protocol.md](Documentation/Protocol.m
 |---------|-------------|-------|
 | `BareMetal/NucleoH755ziq_Lib_Example` | NUCLEO-H755ZI-Q, STM32 HAL, no RTOS | STM32CubeIDE (import the project folder) |
 | `Arduino/Esp12e_udp_example` | ESP-12E (ESP8266), Wi-Fi UDP bursts | PlatformIO: `pio run` |
-| `Zephyr/feplib_zephyr_example` | Zephyr, two threads | `west build -b nucleo_h755zi_q/stm32h755xx/m7 ...` |
+| `Zephyr/feplib_zephyr_example` | Zephyr, two threads (AD-APARD32690-SL, NUCLEO-H755ZI-Q) | `west build -b apard32690/max32690/m4 ...` |
 | `Linux/feplib_linux_example` | Linux, two pthreads, SYNC via RTS/DTR/GPIO | CMake |
 
 ---
@@ -136,6 +136,7 @@ Contributions are welcome: new ports, examples, fixes, documentation. The full w
 * [Integration guide](Documentation/Integration.md): bare-metal, FreeRTOS, Zephyr, Linux, Arduino; configuration; migrating from 1.x
 * [Porting guide](Documentation/Porting.md): supporting new hardware or an RTOS
 * [Protocol](Documentation/Protocol.md): the DUT ↔ probe wire format
+* [Testing without a probe](Documentation/Testing.md): unit tests, Zephyr port tests on emulated hardware, PC probe emulator
 * Platform-wide documentation: [Materials](https://www.openept.net/pages/materials) on the official project website
 
 ---

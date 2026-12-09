@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+common:
+  tags: feplib
+  harness: ztest
+
+tests:
+  feplib.zephyr.port:
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+      - qemu_cortex_m3
+      - apard32690/max32690/m4
+      - nucleo_h755zi_q/stm32h755xx/m7
+    integration_platforms:
+      - native_sim/native/64

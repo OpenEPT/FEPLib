@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # FEPLib Zephyr example
 #
+#   west build -b apard32690/max32690/m4         Source/Examples/Zephyr/feplib_zephyr_example
 #   west build -b nucleo_h755zi_q/stm32h755xx/m7 Source/Examples/Zephyr/feplib_zephyr_example
+#
+# No probe? Add  -- -DFILE_SUFFIX=emulator  (APARD32690) and run Scripts/probe_emulator.py.
+# See README.md in this folder.
 #
 # FEPLib is pulled in as a Zephyr module from the repository root (zephyr/module.yml).
 # In your own application either do the same, or add FEPLib to your west.yml manifest.

@@ -174,6 +174,8 @@ Kconfig options: `CONFIG_FEPLIB_MAX_PAYLOAD_LEN`, `CONFIG_FEPLIB_RESPONSE_TIMEOU
 
 The Zephyr port uses the UART polling API, so it works with every UART driver. While waiting for the probe's reply, `read()` busy-polls with `k_yield()`. That only happens during `feplib_start()` / `feplib_stop()`.
 
+Ready-made overlays for the AD-APARD32690-SL (`apard32690/max32690/m4`) and NUCLEO-H755ZI-Q (`nucleo_h755zi_q/stm32h755xx/m7`) are in [Source/Examples/Zephyr/feplib_zephyr_example](../Source/Examples/Zephyr/feplib_zephyr_example/README.md). That folder also has a probe-less build for the APARD32690 (`-DFILE_SUFFIX=emulator`). To test without a probe, see [Testing.md](Testing.md).
+
 ---
 
 ## Linux

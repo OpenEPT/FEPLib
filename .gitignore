@@ -17,3 +17,6 @@ Documentation/FEPLib/Doxygen/output/
 
 # Local overrides (may contain Wi-Fi credentials etc.)
 platformio_override.ini
+
+# Python
+__pycache__/

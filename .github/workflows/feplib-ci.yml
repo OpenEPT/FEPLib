@@ -8,6 +8,9 @@ on:
 env:
   ARM_GCC_RELEASE: '14.2.Rel1'
   FREERTOS_KERNEL_TAG: 'V11.1.0'
+  # Zephyr revision for the zephyr job. 'main' catches upstream API changes early; pin a
+  # release tag (e.g. 'v4.4.0') if main breaks the build for reasons outside FEPLib.
+  ZEPHYR_REF: 'main'
 
 jobs:
   host:
@@ -64,3 +67,48 @@ jobs:
         run: |
           pip install --upgrade platformio
           pio run -d Source/Examples/Arduino/Esp12e_udp_example
+
+  zephyr:
+    name: Zephyr port tests (native_sim) + board builds
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: feplib
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build device-tree-compiler gperf
+
+      - name: Fetch Zephyr and the modules the boards need
+        run: |
+          pip install west
+          west init --clone-opt=--depth=1 -m https://github.com/zephyrproject-rtos/zephyr --mr "$ZEPHYR_REF" zephyrproject
+          cd zephyrproject
+          west config manifest.project-filter -- '-.*,+cmsis,+cmsis_6,+hal_adi,+hal_stm32'
+          west update --narrow --fetch-opt=--depth=1
+          pip install -r zephyr/scripts/requirements-base.txt                       -r zephyr/scripts/requirements-build-test.txt                       -r zephyr/scripts/requirements-run-test.txt
+
+      - name: Install Zephyr SDK (ARM toolchain)
+        working-directory: zephyrproject
+        run: west sdk install -t arm-zephyr-eabi
+
+      # native_sim runs the port tests; the boards are built only.
+      - name: Twister
+        working-directory: zephyrproject
+        run: |
+          west twister --inline-logs -v --outdir twister-out             -T ../feplib/Source/FEPLib/test/zephyr             -T ../feplib/Source/Examples/Zephyr             -p native_sim/native/64             -p apard32690/max32690/m4             -p nucleo_h755zi_q/stm32h755xx/m7
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: twister-out
+          path: |
+            zephyrproject/twister-out/**/build.log
+            zephyrproject/twister-out/**/handler.log
+            zephyrproject/twister-out/twister.json
