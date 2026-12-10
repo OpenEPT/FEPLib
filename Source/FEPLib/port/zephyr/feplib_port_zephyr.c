@@ -9,6 +9,9 @@
 #include <zephyr/drivers/uart.h>
 #include "feplib_port_zephyr.h"
 
+/** Delay between UART polls while waiting for the probe's reply (well below one byte time). */
+#define FEPLIB_ZEPHYR_POLL_US  10u
+
 /* ---------------------------------------------------------------------------------------- */
 /* Port                                                                                      */
 /* ---------------------------------------------------------------------------------------- */
@@ -42,8 +45,11 @@ static feplib_status_t prv_read(void *ctx, uint8_t *byte, uint32_t timeout_ms)
     const int64_t          deadline = k_uptime_get() + (int64_t)timeout_ms;
     unsigned char          c;
 
-    /* Poll without sleeping: a sleep of even 1 ms could drop bytes on UARTs without a
-     * FIFO (115200 baud = ~11 bytes/ms). Only START/STOP wait here, so this is rare. */
+    /* Poll without sleeping: a sleep of even one tick could drop bytes on UARTs without a
+     * FIFO (115200 baud = one byte every ~87 us). Only START/STOP wait here, so this is rare.
+     * Between polls, k_yield() lets other threads of the same priority run and a short
+     * k_busy_wait() lets time pass. The busy wait matters on native_sim, where simulated
+     * time does not advance while code only yields. */
     do
     {
         int rc = uart_poll_in(hw->uart, &c);
@@ -57,6 +63,7 @@ static feplib_status_t prv_read(void *ctx, uint8_t *byte, uint32_t timeout_ms)
             return FEPLIB_ERR_IO;
         }
         k_yield();
+        k_busy_wait(FEPLIB_ZEPHYR_POLL_US);
     } while (k_uptime_get() < deadline);
 
     return FEPLIB_ERR_TIMEOUT;

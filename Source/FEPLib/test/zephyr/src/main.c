@@ -282,7 +282,7 @@ ZTEST(feplib_zephyr, test_silent_probe_times_out_after_configured_attempts)
 
     zassert_equal(probe.n_control, CONFIG_FEPLIB_HANDSHAKE_ATTEMPTS);
     zassert_true(elapsed >= (int64_t)CONFIG_FEPLIB_HANDSHAKE_ATTEMPTS * CONFIG_FEPLIB_RESPONSE_TIMEOUT_MS,
-                 "gave up after %lld ms", elapsed);
+                 "gave up after %lld ms", (long long)elapsed);
 }
 
 ZTEST(feplib_zephyr, test_wrong_reply_is_nack_without_retry)
