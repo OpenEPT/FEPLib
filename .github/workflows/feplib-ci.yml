@@ -48,6 +48,14 @@ jobs:
       - name: Cross-compile checks
         run: FREERTOS_DIR="$RUNNER_TEMP/FreeRTOS-Kernel" Scripts/check_cross_compile.sh
 
+      - name: Build FreeRTOS example (NUCLEO-L476RG, probe and emulator builds)
+        run: |
+          EX=Source/Examples/FreeRTOS/feplib_freertos_nucleo_l476rg
+          cmake -S $EX -B build/freertos -DFETCHCONTENT_BASE_DIR="$RUNNER_TEMP/deps"
+          cmake --build build/freertos
+          cmake -S $EX -B build/freertos_emu -DFEPLIB_EMULATOR=ON -DFETCHCONTENT_BASE_DIR="$RUNNER_TEMP/deps"
+          cmake --build build/freertos_emu
+
   arduino:
     name: Arduino example (PlatformIO, ESP-12E)
     runs-on: ubuntu-latest

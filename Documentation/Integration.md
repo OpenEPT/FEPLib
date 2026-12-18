@@ -123,6 +123,8 @@ static void app_task(void *arg)
 
 Requirements in `FreeRTOSConfig.h`: `configUSE_MUTEXES 1` and `INCLUDE_xTaskGetSchedulerState 1`.
 
+A complete, runnable version for the NUCLEO-L476RG, with a probe-less build, is in [Source/Examples/FreeRTOS/feplib_freertos_nucleo_l476rg](../Source/Examples/FreeRTOS/feplib_freertos_nucleo_l476rg/README.md).
+
 The STM32 HAL port uses blocking (polling) transfers, so the calling task occupies the CPU for the frame time (about 87 µs per byte at 115200 baud). If that matters, write a port whose `write()` hands the frame to a DMA/interrupt driver.
 
 ---
