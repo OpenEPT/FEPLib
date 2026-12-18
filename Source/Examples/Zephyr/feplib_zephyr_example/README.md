@@ -10,7 +10,9 @@ Energy points from two threads (`main` and a periodic "sensor" thread). FEPLib's
 | NUCLEO-H755ZI-Q | `nucleo_h755zi_q/stm32h755xx/m7` | USART2, TX = PD5, RX = PA3 | PA5 |
 | NUCLEO-L476RG | `nucleo_l476rg` | USART1, Arduino D8 (TX, PA9) / D2 (RX, PA10) | Arduino D7 (PA8) |
 
-On the NUCLEO-L476RG, remove jumper JP6 (IDD) and connect the probe's current input across its two pins: the probe then measures the STM32 supply alone. SYNC is not on the user LED because the LED current would be part of that measurement.
+On the NUCLEO-L476RG, remove jumper JP6 (IDD) and connect the probe's current input across its two pins: the probe then measures the STM32 supply alone. SYNC is not on the user LED because the LED current would be part of that measurement. With JP6 removed, the STM32 is powered only while the probe passes current across JP6, so flash with JP6 fitted (otherwise the ST-LINK reports that it failed to initialize the target).
+
+Wire GND as well as TX, RX and SYNC, and mind the power order and when to start recording: see [Connecting the probe](../../../../Documentation/Integration.md#connecting-the-probe).
 
 ```sh
 west build -b apard32690/max32690/m4 Source/Examples/Zephyr/feplib_zephyr_example

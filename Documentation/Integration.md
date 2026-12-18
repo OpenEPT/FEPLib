@@ -231,6 +231,23 @@ Any `Stream` works (HardwareSerial, SoftwareSerial, `Serial1`...). Do not print 
 
 ---
 
+## Connecting the probe
+
+Four wires between the DUT and the OpenEPT probe:
+
+| DUT | Probe | Note |
+|-----|-------|------|
+| UART TX | RX | Crossed over. With TX and RX swapped, `feplib_start()` returns "probe did not respond". |
+| UART RX | TX | |
+| SYNC GPIO | SYNC | |
+| GND | GND | **Required.** Without a common ground, the UART is unreliable and the probe's voltage reading floats (between about 1.1 V and 5.5 V on a NUCLEO-L476RG). |
+
+**Power order.** Power the DUT before the probe, and power the probe down first. A powered probe connected to an unpowered DUT powers it through the UART pin: the probe's TX idles high. The MCU then keeps running with its own supply removed, and its debugger may fail to reset or flash it.
+
+**Start recording before the DUT starts.** The probe answers START whether or not it is recording, so `feplib_start()` succeeding does not mean energy points are being captured: the probe drops energy points that arrive while acquisition is stopped. In the OpenEPT GUI, add the device, select the stream interface (this also creates the energy-point link), enable EP and start acquisition. Then reset the DUT.
+
+---
+
 ## Configuration
 
 Set options with `-D...`, with a header named in `FEPLIB_USER_CONFIG_FILE` (CMake cache variable of the same name), or with Kconfig on Zephyr.

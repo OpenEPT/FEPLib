@@ -2,7 +2,7 @@
 
 Energy points from two FreeRTOS tasks (`app` and a periodic `sensor` task) on the NUCLEO-L476RG. It uses the STM32 HAL port (`port/stm32_hal`) together with the FreeRTOS OS layer (`port/freertos`), whose mutex keeps the two tasks' frames apart. The flow is the same as in the Zephyr example.
 
-FreeRTOS runs with static allocation only (no heap). SysTick drives both the HAL time base and the FreeRTOS tick (`board.c`).
+FreeRTOS runs with static allocation only (no heap). SysTick drives both the HAL time base and the FreeRTOS tick (`board.c`). The idle hook executes WFI, so the core sleeps during the `idle_start`/`idle_end` window and the probe sees the difference to the `busy` window.
 
 ## Requirements
 
@@ -18,7 +18,9 @@ To keep the downloads in one place for all build folders, pass `-DFETCHCONTENT_B
 | default (real probe) | USART1: Arduino D8 (TX, PA9) / D2 (RX, PA10) | Arduino D7 (PA8) | ST-LINK virtual COM port |
 | `-DFEPLIB_EMULATOR=ON` | USART2: ST-LINK virtual COM port | green user LED LD2 (PA5) | none |
 
-For current measurement, remove jumper JP6 (IDD) and connect the probe's current input across its two pins. SYNC is not on the user LED in the default build because the LED current would be part of that measurement.
+For current measurement, remove jumper JP6 (IDD) and connect the probe's current input across its two pins. SYNC is not on the user LED in the default build because the LED current would be part of that measurement. With JP6 removed, the STM32 is powered only while the probe passes current across JP6, so flash with JP6 fitted (otherwise the ST-LINK reports that it failed to initialize the target).
+
+Wire GND as well as TX, RX and SYNC, and mind the power order and when to start recording: see [Connecting the probe](../../../../Documentation/Integration.md#connecting-the-probe).
 
 ## Build and flash
 
