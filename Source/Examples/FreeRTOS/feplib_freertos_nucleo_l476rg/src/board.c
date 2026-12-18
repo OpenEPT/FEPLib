@@ -154,6 +154,15 @@ void SysTick_Handler(void)
     }
 }
 
+/* Sleep until the next interrupt (at the latest the 1 ms SysTick) whenever no task is ready.
+ * Without this the idle task spins at 80 MHz, and the probe measures about the same current
+ * in the idle and busy windows. Tickless idle with STOP mode would save more, but needs
+ * SysTick and clock handling after wake-up. */
+void vApplicationIdleHook(void)
+{
+    __WFI();
+}
+
 /* Static allocation only: the idle task's memory comes from here. */
 void vApplicationGetIdleTaskMemory(StaticTask_t **tcb, StackType_t **stack,
                                    configSTACK_DEPTH_TYPE *stack_size)
