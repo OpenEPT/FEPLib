@@ -102,7 +102,7 @@ jobs:
       - name: Twister
         working-directory: zephyrproject
         run: |
-          west twister --inline-logs -v --outdir twister-out             -T ../feplib/Source/FEPLib/test/zephyr             -T ../feplib/Source/Examples/Zephyr             -p native_sim/native/64             -p apard32690/max32690/m4             -p nucleo_h755zi_q/stm32h755xx/m7
+          west twister --inline-logs -v --outdir twister-out             -T ../feplib/Source/FEPLib/test/zephyr             -T ../feplib/Source/Examples/Zephyr             -p native_sim/native/64             -p apard32690/max32690/m4             -p nucleo_h755zi_q/stm32h755xx/m7             -p nucleo_l476rg
 
       - uses: actions/upload-artifact@v4
         if: failure()

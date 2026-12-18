@@ -43,7 +43,7 @@ west build -b apard32690/max32690/m4 Source/FEPLib/test/zephyr
 west flash
 ```
 
-The results appear on the board console. On the APARD32690 that is UART0 on the SWD connector P9, at 115200 baud: the virtual COM port of a MAX32625PICO.
+The results appear on the board console. On the APARD32690 that is UART0 on the SWD connector P9, at 115200 baud: the virtual COM port of a MAX32625PICO. On the NUCLEO-L476RG it is the ST-LINK virtual COM port.
 
 CI runs the suite on `native_sim` on every push.
 

@@ -11,5 +11,6 @@ tests:
       - qemu_cortex_m3
       - apard32690/max32690/m4
       - nucleo_h755zi_q/stm32h755xx/m7
+      - nucleo_l476rg
     integration_platforms:
       - native_sim/native/64

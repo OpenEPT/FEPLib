@@ -80,7 +80,7 @@ UART: 115200 baud, 8N1. See [Documentation/Protocol.md](Documentation/Protocol.m
 |---------|-------------|-------|
 | `BareMetal/NucleoH755ziq_Lib_Example` | NUCLEO-H755ZI-Q, STM32 HAL, no RTOS | STM32CubeIDE (import the project folder) |
 | `Arduino/Esp12e_udp_example` | ESP-12E (ESP8266), Wi-Fi UDP bursts | PlatformIO: `pio run` |
-| `Zephyr/feplib_zephyr_example` | Zephyr, two threads (AD-APARD32690-SL, NUCLEO-H755ZI-Q) | `west build -b apard32690/max32690/m4 ...` |
+| `Zephyr/feplib_zephyr_example` | Zephyr, two threads (AD-APARD32690-SL, NUCLEO-H755ZI-Q, NUCLEO-L476RG) | `west build -b apard32690/max32690/m4 ...` |
 | `Linux/feplib_linux_example` | Linux, two pthreads, SYNC via RTS/DTR/GPIO | CMake |
 
 ---
