@@ -55,6 +55,6 @@ Points marked while the probe is not acquiring are dropped by the probe.
 
 ## Link control
 
-`feplib_start()` sends `0:START\r` and waits for `OK\r`. `feplib_stop()` does the same with `0:STOP\r`. FEPLib accepts any reply line that **ends** with `OK`, so a glitch byte on RX at power-up does not break the handshake. When a reply times out, the request is sent again, up to `FEPLIB_CFG_HANDSHAKE_ATTEMPTS` times (`0` = retry forever).
+`feplib_start()` sends `0:START\r` and waits for `OK\r`. `feplib_stop()` does the same with `0:STOP\r`. FEPLib accepts any reply line that **ends** with `OK`, so a glitch byte on RX at power-up does not break the handshake. When a reply times out, or a line ends that is not `OK`, the request is sent again, up to `FEPLIB_CFG_HANDSHAKE_ATTEMPTS` times (`0` = retry until the probe answers `OK`). The probe only ever answers `OK`, so any other line is noise, for example from a floating RX pin while no probe is connected. FEPLib returns `FEPLIB_ERR_NACK` only if the last attempt still got such a line.
 
 `START` also clears the probe's queue of unnamed sample IDs, so a new session starts cleanly.

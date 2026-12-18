@@ -22,7 +22,7 @@ The suite uses the real `feplib_port_zephyr` and `feplib_os_zephyr`. The `app.ov
 
 It checks:
 
-- the START/STOP handshake, retries on a silent probe, and NACK;
+- the START/STOP handshake, retries on a silent probe and on a noise line, and NACK after the last attempt;
 - SYNC toggles before every energy-point name and never for info messages;
 - invalid payloads are rejected without sending anything or toggling SYNC;
 - `feplib_ep_mark()` from a timer ISR, followed by `feplib_ep_name()`;
@@ -69,7 +69,7 @@ Probe emulator on COM7 @ 115200 (reply: ok). Ctrl+C to quit.
 Options:
 
 - `--sync cts`: wire the target's SYNC pin to the USB-UART adapter's CTS input (or `dsr`, `ri`, `cd`). SYNC edges are then counted and compared with the number of energy-point names. The input is polled, so two edges less than about 1 ms apart can be counted as none.
-- `--reply silent`, `--reply err`: never answer, or answer with something other than OK. Use these to check the target's handshake timeout and NACK handling.
+- `--reply silent`, `--reply err`: never answer, or answer with something other than OK. Use these to check the target's handshake retries: in both cases it sends START again, up to `FEPLIB_CFG_HANDSHAKE_ATTEMPTS` times, then reports a timeout or NACK.
 - `--quiet`: print only control frames and summaries.
 
 Use a USB-UART adapter at the target's logic level. It must not drive 5 V into a 3.3 V or 1.8 V MCU.

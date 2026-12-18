@@ -78,9 +78,11 @@ feplib_status_t feplib_init(feplib_t *fep, const feplib_cfg_t *cfg);
 /**
  * @brief Open the energy-point link: send START and wait for the probe's "OK".
  *
- * Retries on timeout according to FEPLIB_CFG_HANDSHAKE_ATTEMPTS (0 = forever).
+ * Retries on a timeout or on a reply line other than "OK" (line noise), up to
+ * FEPLIB_CFG_HANDSHAKE_ATTEMPTS sends (0 = until the probe answers "OK").
  *
- * @return FEPLIB_OK, FEPLIB_ERR_TIMEOUT, FEPLIB_ERR_NACK, FEPLIB_ERR_IO, FEPLIB_ERR_STATE, FEPLIB_ERR_LOCK.
+ * @return FEPLIB_OK, FEPLIB_ERR_TIMEOUT or FEPLIB_ERR_NACK (from the last attempt),
+ *         FEPLIB_ERR_IO, FEPLIB_ERR_STATE, FEPLIB_ERR_LOCK.
  */
 feplib_status_t feplib_start(feplib_t *fep);
 

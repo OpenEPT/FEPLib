@@ -34,6 +34,7 @@ enum probe_mode
     PROBE_SILENT,    /* never answer */
     PROBE_REPLY_ERR, /* answer with something that is not OK */
     PROBE_NOISY_OK,  /* a glitch byte and a '\n' before "OK\r" */
+    PROBE_NOISE_LINE_FIRST, /* first request: a noise line ending in '\r'; then "OK\r" */
 };
 
 #define PROBE_MAX_FRAMES 128
@@ -97,6 +98,9 @@ static void probe_end_of_frame(void)
             case PROBE_REPLY_ERR: probe_reply("ERR\r");     break;
             case PROBE_NOISY_OK:  probe_reply("\x55\nOK\r"); break;
             case PROBE_SILENT:    break;
+            case PROBE_NOISE_LINE_FIRST:
+                probe_reply((probe.n_control == 1u) ? "\x55\r" : "OK\r");
+                break;
         }
     }
 }
@@ -285,11 +289,18 @@ ZTEST(feplib_zephyr, test_silent_probe_times_out_after_configured_attempts)
                  "gave up after %lld ms", (long long)elapsed);
 }
 
-ZTEST(feplib_zephyr, test_wrong_reply_is_nack_without_retry)
+ZTEST(feplib_zephyr, test_noise_line_is_retried)
+{
+    probe.mode = PROBE_NOISE_LINE_FIRST;
+    zassert_equal(feplib_start(&fep), FEPLIB_OK);
+    zassert_equal(probe.n_control, 2);
+}
+
+ZTEST(feplib_zephyr, test_wrong_reply_is_nack_after_configured_attempts)
 {
     probe.mode = PROBE_REPLY_ERR;
     zassert_equal(feplib_start(&fep), FEPLIB_ERR_NACK);
-    zassert_equal(probe.n_control, 1);
+    zassert_equal(probe.n_control, CONFIG_FEPLIB_HANDSHAKE_ATTEMPTS);
 }
 
 /* ep_mark() from interrupt context, name sent later from a thread. */

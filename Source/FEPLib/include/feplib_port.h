@@ -40,7 +40,7 @@ typedef enum
     FEPLIB_ERR_STATE     = -2, /**< Library instance not initialized */
     FEPLIB_ERR_IO        = -3, /**< Port reported a transfer / GPIO error */
     FEPLIB_ERR_TIMEOUT   = -4, /**< No (complete) reply from the probe in time */
-    FEPLIB_ERR_NACK      = -5, /**< Probe replied, but not with "OK" */
+    FEPLIB_ERR_NACK      = -5, /**< Last reply line was not "OK" (line noise or a corrupted reply) */
     FEPLIB_ERR_LOCK      = -6  /**< OS lock could not be taken */
 } feplib_status_t;
 

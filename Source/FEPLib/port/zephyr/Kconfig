@@ -29,6 +29,9 @@ config FEPLIB_RESPONSE_TIMEOUT_MS
 config FEPLIB_HANDSHAKE_ATTEMPTS
 	int "START/STOP attempts before giving up (0 = forever)"
 	default 0
+	help
+	  How many times START/STOP is sent when the probe does not answer, or answers
+	  with a line other than "OK" (line noise). 0 retries until the probe answers "OK".
 
 config FEPLIB_TX_BUFFER
 	bool "Assemble each frame in RAM and send it with one write"

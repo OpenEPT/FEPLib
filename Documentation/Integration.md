@@ -239,7 +239,7 @@ Set options with `-D...`, with a header named in `FEPLIB_USER_CONFIG_FILE` (CMak
 |--------|---------|-------------|
 | `FEPLIB_CFG_MAX_PAYLOAD_LEN` | 97 | Longest name/info message. 97 is the probe's limit. Lower it to shrink `feplib_t`. |
 | `FEPLIB_CFG_RESPONSE_TIMEOUT_MS` | 1000 | Wait per reply byte for START/STOP |
-| `FEPLIB_CFG_HANDSHAKE_ATTEMPTS` | 0 | START/STOP sends before `FEPLIB_ERR_TIMEOUT`. 0 = forever (1.x behaviour). |
+| `FEPLIB_CFG_HANDSHAKE_ATTEMPTS` | 0 | START/STOP sends before giving up with `FEPLIB_ERR_TIMEOUT` (no reply) or `FEPLIB_ERR_NACK` (a line other than `OK`). 0 = until the probe answers `OK` (1.x behaviour). |
 | `FEPLIB_CFG_MAX_RESPONSE_LEN` | 32 | Longest accepted reply line |
 | `FEPLIB_CFG_TX_BUFFER` | 1 | 1: build each frame in `feplib_t` and send it with **one** `write()`. 0: three writes, no buffer. |
 | `FEPLIB_CFG_ARG_CHECKS` | 1 | Validate pointers, lengths, and carriage returns in payloads |

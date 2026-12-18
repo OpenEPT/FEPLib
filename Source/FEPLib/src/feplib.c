@@ -154,6 +154,13 @@ static feplib_status_t prv_read_ok(feplib_t *fep)
 #  define FEPLIB_RETRY_ALLOWED(attempts)  ((attempts) < (uint32_t)FEPLIB_CFG_HANDSHAKE_ATTEMPTS)
 #endif
 
+/**
+ * Send a control frame and wait for "OK", retrying within FEPLIB_CFG_HANDSHAKE_ATTEMPTS.
+ *
+ * A reply line that does not end in "OK" is retried like a timeout: the OpenEPT probe only
+ * ever answers "OK", so such a line is noise on an idle or floating RX pin, or a corrupted
+ * reply, not a refusal. FEPLIB_ERR_NACK is returned only when the last attempt got one.
+ */
 static feplib_status_t prv_control(feplib_t *fep, const char *cmd, size_t len)
 {
     feplib_status_t st;
@@ -176,7 +183,7 @@ static feplib_status_t prv_control(feplib_t *fep, const char *cmd, size_t len)
             st = prv_read_ok(fep);
         }
         attempt++;
-    } while ((st == FEPLIB_ERR_TIMEOUT) && FEPLIB_RETRY_ALLOWED(attempt));
+    } while (((st == FEPLIB_ERR_TIMEOUT) || (st == FEPLIB_ERR_NACK)) && FEPLIB_RETRY_ALLOWED(attempt));
 
     prv_unlock(fep);
     return st;
@@ -307,7 +314,7 @@ const char *feplib_strerror(feplib_status_t status)
         case FEPLIB_ERR_STATE:   return "not initialized";
         case FEPLIB_ERR_IO:      return "port I/O error";
         case FEPLIB_ERR_TIMEOUT: return "probe did not respond";
-        case FEPLIB_ERR_NACK:    return "probe rejected request";
+        case FEPLIB_ERR_NACK:    return "probe reply was not OK";
         case FEPLIB_ERR_LOCK:    return "lock failed";
         default:                 return "unknown error";
     }

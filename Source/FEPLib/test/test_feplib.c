@@ -181,18 +181,31 @@ static void test_start_tolerates_noise_and_newlines(void)
     CHECK(feplib_stop(&fep) == FEPLIB_OK);
 }
 
-static void test_start_nack(void)
+static void test_start_retries_after_noise_line(void)
 {
-    setup("ERR\r");
+    /* A lone '\r' (noise on a floating RX pin) and a non-OK line are retried, not a NACK */
+    setup("\rERR\rOK\r");
+    CHECK(feplib_start(&fep) == FEPLIB_OK);
+    CHECK(mock_log_is("0:START\r0:START\r0:START\r"));
+}
+
+#if FEPLIB_CFG_HANDSHAKE_ATTEMPTS > 0
+static void test_start_nack_after_attempts(void)
+{
+    setup("ERR\rERR\rERR\rERR\rERR\rERR\rERR\rERR\rOK\r");
     CHECK(feplib_start(&fep) == FEPLIB_ERR_NACK);
-    CHECK(mock_log_is("0:START\r"));
+    CHECK(g_mock.writes == (int)FEPLIB_CFG_HANDSHAKE_ATTEMPTS * WRITES_PER_FRAME);
 }
 
 static void test_start_rejects_endless_line(void)
 {
-    setup("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOK\r");
+    /* Longer than FEPLIB_CFG_MAX_RESPONSE_LEN on every attempt: never ends in OK */
+    setup("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
     CHECK(feplib_start(&fep) == FEPLIB_ERR_NACK);
+    CHECK(g_mock.writes == (int)FEPLIB_CFG_HANDSHAKE_ATTEMPTS * WRITES_PER_FRAME);
 }
+#endif
 
 static void test_start_retries_on_timeout(void)
 {
@@ -283,11 +296,12 @@ int main(void)
     RUN(test_info_has_no_sync);
     RUN(test_start_stop_ok);
     RUN(test_start_tolerates_noise_and_newlines);
-    RUN(test_start_nack);
-    RUN(test_start_rejects_endless_line);
+    RUN(test_start_retries_after_noise_line);
     RUN(test_start_retries_on_timeout);
 #if FEPLIB_CFG_HANDSHAKE_ATTEMPTS > 0
     RUN(test_start_gives_up_after_attempts);
+    RUN(test_start_nack_after_attempts);
+    RUN(test_start_rejects_endless_line);
 #endif
     RUN(test_io_errors_propagate);
     RUN(test_lock_wraps_every_blocking_call);
