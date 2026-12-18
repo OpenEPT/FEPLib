@@ -7,7 +7,8 @@
  *   Arduino D2  P2.13  SYNC      -> probe SYNC
  *   GND                          -- probe GND
  *
- * All three pins are switched to the 3.3 V I/O rail (VDDIOH).
+ * All three pins are switched to the 3.3 V I/O rail (VDDIOH). RX has a pull-up so the line
+ * idles high while no probe is connected.
  * The Zephyr console stays on UART0 (SWD connector P9, jumpers P55 and P50 in position 2-3).
  *
  * No probe yet? Build with -DFILE_SUFFIX=emulator (see README.md).
@@ -21,6 +22,7 @@
 
 &uart1a_rx_p2_14 {
 	power-source = <MAX32_VSEL_VDDIOH>;
+	bias-pull-up;
 };
 
 &arduino_serial {

@@ -1,8 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
  * NUCLEO-H755ZI-Q (Cortex-M7): probe link on USART2 (TX = PD5, RX = PA3), SYNC on PA5.
- * Same wiring as the bare-metal STM32 example.
+ * Same wiring as the bare-metal STM32 example. RX has a pull-up so the line idles high while
+ * no probe is connected.
  */
+
+&usart2_rx_pa3 {
+	bias-pull-up;
+};
 
 &usart2 {
 	pinctrl-0 = <&usart2_tx_pd5 &usart2_rx_pa3>;

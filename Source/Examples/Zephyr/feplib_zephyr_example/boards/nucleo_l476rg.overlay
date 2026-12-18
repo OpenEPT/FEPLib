@@ -18,6 +18,11 @@
  * No probe yet? Build with -DFILE_SUFFIX=emulator (see README.md).
  */
 
+/* Keep RX high while no probe is connected: a floating PA10 receives noise. */
+&usart1_rx_pa10 {
+	bias-pull-up;
+};
+
 / {
 	zephyr,user {
 		feplib-uart = <&usart1>;
