@@ -56,6 +56,11 @@ jobs:
           cmake -S $EX -B build/freertos_emu -DFEPLIB_EMULATOR=ON -DFETCHCONTENT_BASE_DIR="$RUNNER_TEMP/deps"
           cmake --build build/freertos_emu
 
+      - name: Build FreeRTOS power phases example (NUCLEO-L476RG)
+        run: |
+          cmake -S Source/Examples/FreeRTOS/feplib_power_phases_nucleo_l476rg -B build/freertos_power -DFETCHCONTENT_BASE_DIR="$RUNNER_TEMP/deps"
+          cmake --build build/freertos_power
+
   arduino:
     name: Arduino example (PlatformIO, ESP-12E)
     runs-on: ubuntu-latest
