@@ -16,17 +16,13 @@ energy-point names (polled, so edges closer together than ~1 ms can be missed).
 --reply silent / err lets you check how the target handles a missing or wrong answer.
 
 Requires pyserial:  pip install pyserial
+(Scripts/linux_pty_test.py imports ProbeEmulator from here and does not need it.)
 """
 
 import argparse
 import sys
 import threading
 import time
-
-try:
-    import serial
-except ImportError:
-    sys.exit("pyserial is required: pip install pyserial")
 
 MAX_PAYLOAD = 97          # probe receive buffer is 100 bytes: "<type>:" + payload + "\r"
 TYPE_NAMES = {"0": "CTRL", "1": "EP", "2": "INFO"}
@@ -154,6 +150,11 @@ def main():
                     help="modem-status input wired to the target's SYNC pin")
     ap.add_argument("--quiet", action="store_true", help="print control frames and summaries only")
     args = ap.parse_args()
+
+    try:
+        import serial
+    except ImportError:
+        sys.exit("pyserial is required: pip install pyserial")
 
     ser = serial.Serial(args.port, args.baud, timeout=0.05)
     # Some debug probes reset the target when DTR/RTS toggle; keep them still.

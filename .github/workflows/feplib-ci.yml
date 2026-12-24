@@ -31,6 +31,15 @@ jobs:
                 -DCMAKE_C_FLAGS="-Wall -Wextra -Wpedantic -Wshadow -Werror"
           cmake --build build/linux
 
+      # The example against Scripts/probe_emulator.py over a pty pair. A finite handshake
+      # lets the scenarios where the probe never answers OK end.
+      - name: Linux port end-to-end test (probe emulator over a pty)
+        run: |
+          cmake -S Source/Examples/Linux/feplib_linux_example -B build/linux_pty \
+                -DCMAKE_C_FLAGS="-Wall -Wextra -Wpedantic -Wshadow -Werror -DFEPLIB_CFG_HANDSHAKE_ATTEMPTS=3 -DFEPLIB_CFG_RESPONSE_TIMEOUT_MS=200"
+          cmake --build build/linux_pty
+          python3 Scripts/linux_pty_test.py build/linux_pty/feplib_linux_example
+
   cross:
     name: Bare-metal / FreeRTOS cross-compile (arm-none-eabi-gcc)
     runs-on: ubuntu-latest
