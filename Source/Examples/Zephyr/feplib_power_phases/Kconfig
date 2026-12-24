@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+mainmenu "FEPLib power phases"
+
+config APP_CYCLES
+	int "Cycles between Program Start and Program End"
+	range 1 1000
+	default 10
+	help
+	  Every cycle erases CONFIG_APP_FLASH_PAGES pages of the 16-page storage
+	  partition, and a flash page survives about 10000 erases. With the defaults
+	  (10 cycles, 2 pages) each page is erased about once per run.
+
+config APP_PHASE_MS
+	int "Length of each phase (ms)"
+	range 100 10000
+	default 500
+
+config APP_FLASH_PAGES
+	int "Flash pages erased and programmed per cycle"
+	range 1 16
+	default 2
+
+source "Kconfig.zephyr"
