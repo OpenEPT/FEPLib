@@ -32,6 +32,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/flash.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/pm/device.h>
 #include <zephyr/pm/policy.h>
 #include <zephyr/storage/flash_map.h>
 #include <stm32_ll_system.h>
@@ -300,6 +301,11 @@ int main(void)
     }
     feplib_info(&fep, "power phases started");
 
+#if defined(CONFIG_FEPLIB_PM_STATE_MARKERS)
+    /* pm.conf: an energy point at every power state entry and exit as well. */
+    (void)feplib_zephyr_pm_markers_enable(&fep);
+#endif
+
     mark("Program", "Start");
     for (int n = 1; n <= CONFIG_APP_CYCLES; n++)
     {
@@ -317,6 +323,22 @@ int main(void)
         mark(cycle, "End");
     }
     mark("Program", "End");
+
+#if defined(CONFIG_FEPLIB_PM_STATE_MARKERS)
+    /* The final sleep has no wake-up to send its name: stop marking first. */
+    feplib_zephyr_pm_markers_disable();
+    printk("PM markers: %u transitions not marked (queue full)\n",
+           feplib_zephyr_pm_markers_dropped());
+#endif
+#if defined(CONFIG_FEPLIB_PM_DEVICE_RUNTIME)
+    {
+        enum pm_device_state uart_state = PM_DEVICE_STATE_ACTIVE;
+
+        k_msleep(2 * CONFIG_FEPLIB_PM_UART_SUSPEND_DELAY_MS);
+        (void)pm_device_state_get(fep_hw.uart, &uart_state);
+        printk("Probe UART after the last energy point: %s\n", pm_device_state_str(uart_state));
+    }
+#endif
 
     /* Done: deep sleep until reset. */
     deep_sleep_allow(true);

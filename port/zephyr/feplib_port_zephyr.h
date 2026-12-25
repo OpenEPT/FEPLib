@@ -63,6 +63,30 @@ typedef struct
 extern const feplib_port_t feplib_port_zephyr;
 extern const feplib_os_t   feplib_os_zephyr;
 
+#if defined(CONFIG_FEPLIB_PM_STATE_MARKERS) || defined(__DOXYGEN__)
+/**
+ * @brief Mark every power state entry and exit as an energy point (CONFIG_FEPLIB_PM_STATE_MARKERS).
+ *
+ * The SYNC edge is made by a PM notifier at the transition itself; the name, for example
+ * "PM suspend-to-idle/3 enter", is sent after the wake-up from the system work queue. Call
+ * it after feplib_init(). Marks made before feplib_start() are dropped by the probe.
+ *
+ * The probe pairs edges and names in order. The system work queue is cooperative by
+ * default, so the names go out before any preemptible thread runs after the wake-up; an
+ * energy point from a cooperative thread or an ISR right after a wake-up could arrive first
+ * and be paired with the wrong edge.
+ *
+ * @param fep  The instance whose SYNC pin and UART are used.
+ */
+feplib_status_t feplib_zephyr_pm_markers_enable(feplib_t *fep);
+
+/** @brief Stop marking power states; names still queued are sent before it returns. */
+void feplib_zephyr_pm_markers_disable(void);
+
+/** @brief Transitions left unmarked because CONFIG_FEPLIB_PM_STATE_MARKERS_QUEUE was full. */
+uint32_t feplib_zephyr_pm_markers_dropped(void);
+#endif
+
 #ifdef __cplusplus
 }
 #endif

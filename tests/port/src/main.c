@@ -410,3 +410,126 @@ ZTEST(feplib_zephyr, test_two_threads_never_interleave_frames)
                       f->payload);
     }
 }
+
+/* ---------------------------------------------------------------------------------------- */
+/* Power state markers (pm.conf, pm.overlay)                                                 */
+/* ---------------------------------------------------------------------------------------- */
+
+#if defined(CONFIG_FEPLIB_PM_STATE_MARKERS)
+#include <zephyr/pm/pm.h>
+#include <zephyr/pm/policy.h>
+#include <zephyr/pm/state.h>
+
+static atomic_t sleeps_armed;      /* idle periods that may enter the power state */
+static uint8_t  sync_while_asleep; /* SYNC level seen by pm_state_set() */
+
+/* The kernel idles normally unless a test arms a sleep: then the idle thread enters the
+ * one power state of pm.overlay once. */
+const struct pm_state_info *pm_policy_next_state(uint8_t cpu, int32_t ticks)
+{
+    const struct pm_state_info *states;
+
+    ARG_UNUSED(ticks);
+    if ((pm_state_cpu_get_all(cpu, &states) == 0) || (atomic_get(&sleeps_armed) == 0))
+    {
+        return NULL;
+    }
+    atomic_dec(&sleeps_armed);
+    return &states[0];
+}
+
+void pm_state_set(enum pm_state state, uint8_t substate_id)
+{
+    ARG_UNUSED(state);
+    ARG_UNUSED(substate_id);
+    sync_while_asleep = sync_level();
+}
+
+void pm_state_exit_post_ops(enum pm_state state, uint8_t substate_id)
+{
+    ARG_UNUSED(state);
+    ARG_UNUSED(substate_id);
+}
+
+static void sleep_once(void)
+{
+    atomic_inc(&sleeps_armed);
+    k_sleep(K_MSEC(5));
+    zassert_equal(atomic_get(&sleeps_armed), 0, "the idle thread did not enter the power state");
+}
+
+ZTEST(feplib_zephyr, test_pm_markers_name_each_transition)
+{
+    assert_ok(feplib_start(&fep));
+    assert_ok(feplib_zephyr_pm_markers_enable(&fep));
+    const size_t  first = probe.n_frames;
+    const uint8_t s0    = sync_level();
+
+    sleep_once();
+
+    /* The names went out from the system work queue before this thread ran again. */
+    zassert_equal(probe.n_frames - first, 2, "expected an enter and an exit name");
+    zassert_equal(sync_while_asleep, (uint8_t)!s0, "no SYNC edge before the power state");
+    zassert_equal(sync_level(), s0, "no SYNC edge after the power state");
+    assert_frame(&probe.frames[first], '1', "PM suspend-to-idle/3 enter");
+    assert_frame(&probe.frames[first + 1u], '1', "PM suspend-to-idle/3 exit");
+    zassert_equal(probe.frames[first].sync, s0, "names must follow both edges");
+
+    feplib_zephyr_pm_markers_disable();
+    zassert_equal(probe.n_frames - first, 2, "disable must not send anything more");
+    assert_ok(feplib_stop(&fep));
+    zassert_equal(probe.n_malformed, 0);
+}
+
+ZTEST(feplib_zephyr, test_pm_markers_disabled_mark_nothing)
+{
+    assert_ok(feplib_start(&fep));
+    assert_ok(feplib_zephyr_pm_markers_enable(&fep));
+    feplib_zephyr_pm_markers_disable();
+    const size_t  first = probe.n_frames;
+    const uint8_t s0    = sync_level();
+
+    sleep_once();
+
+    zassert_equal(probe.n_frames, first, "disabled markers sent a name");
+    zassert_equal(sync_level(), s0, "disabled markers moved SYNC");
+    zassert_equal(sync_while_asleep, s0, "disabled markers moved SYNC");
+}
+
+/* While the names cannot be sent (this thread holds FEPLib's lock, so the work item waits
+ * for it), the queue fills up. A transition that does not fit is not marked at all, so
+ * every edge that was made still gets its name, in order, once the lock is free. */
+ZTEST(feplib_zephyr, test_pm_markers_full_queue_keeps_pairing)
+{
+    static const char *const expected[] = {
+        "PM suspend-to-idle/3 enter", "PM suspend-to-idle/3 exit",
+        "PM suspend-to-idle/3 enter", "PM suspend-to-idle/3 exit",
+        "PM suspend-to-idle/3 enter",
+    };
+
+    assert_ok(feplib_start(&fep));
+    assert_ok(feplib_zephyr_pm_markers_enable(&fep));
+    const size_t   first   = probe.n_frames;
+    const uint8_t  s0      = sync_level();
+    const uint32_t dropped = feplib_zephyr_pm_markers_dropped();
+
+    zassert_ok(k_mutex_lock(&fep_os.mutex, K_FOREVER));
+    /* Queue of 4. Sleep 1: enter, exit; the work item takes "enter" and waits for the lock.
+     * Sleep 2: 3 queued. Sleep 3: the enter fits, the exit does not. */
+    sleep_once();
+    sleep_once();
+    sleep_once();
+    zassert_equal(probe.n_frames, first, "names sent while FEPLib was locked");
+    zassert_equal(feplib_zephyr_pm_markers_dropped() - dropped, 1);
+    zassert_ok(k_mutex_unlock(&fep_os.mutex));
+
+    feplib_zephyr_pm_markers_disable(); /* waits for the queued names */
+    zassert_equal(probe.n_frames - first, ARRAY_SIZE(expected));
+    for (size_t i = 0; i < ARRAY_SIZE(expected); i++)
+    {
+        assert_frame(&probe.frames[first + i], '1', expected[i]);
+    }
+    zassert_equal(sync_level(), (uint8_t)!s0, "5 edges expected");
+    zassert_equal(probe.n_malformed, 0);
+}
+#endif /* CONFIG_FEPLIB_PM_STATE_MARKERS */

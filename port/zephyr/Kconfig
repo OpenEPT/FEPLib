@@ -46,4 +46,44 @@ config FEPLIB_LEGACY_API
 	help
 	  The application must implement the OpenEPT_ED_Platform_* functions.
 
+config FEPLIB_PM_DEVICE_RUNTIME
+	bool "Resume the probe UART only while FEPLib uses it"
+	depends on FEPLIB_ZEPHYR_PORT && PM_DEVICE_RUNTIME_ASYNC
+	default y
+	help
+	  Wrap every UART access of the port in pm_device_runtime_get() and an
+	  asynchronous put, so a UART with device runtime PM enabled (for
+	  example with zephyr,pm-device-runtime-auto in devicetree) is suspended
+	  between energy points. No effect on a UART without runtime PM.
+
+config FEPLIB_PM_UART_SUSPEND_DELAY_MS
+	int "Keep the UART active this long after its last use (ms)"
+	depends on FEPLIB_PM_DEVICE_RUNTIME
+	default 5
+	help
+	  The UART stays active between a START/STOP request and the probe's
+	  reply, and through bursts of energy points, instead of being
+	  suspended and resumed for every frame.
+
+config FEPLIB_PM_STATE_MARKERS
+	bool "Energy points at power state entry and exit"
+	depends on FEPLIB_ZEPHYR_PORT && PM
+	help
+	  feplib_zephyr_pm_markers_enable() registers a PM notifier that
+	  toggles SYNC when the system enters and leaves a power state: one
+	  GPIO write with interrupts locked, so the edge is at the transition
+	  itself. The names, "PM <state>/<substate> enter" and "... exit",
+	  follow from the system work queue after the wake-up. Sending them
+	  keeps the CPU and the UART busy for about 2 ms per transition at
+	  115200 baud.
+
+config FEPLIB_PM_STATE_MARKERS_QUEUE
+	int "Transitions waiting for their names"
+	depends on FEPLIB_PM_STATE_MARKERS
+	default 8
+	help
+	  When the queue is full, a transition is not marked at all, so every
+	  SYNC edge still gets its name. feplib_zephyr_pm_markers_dropped()
+	  counts such transitions.
+
 endif # FEPLIB

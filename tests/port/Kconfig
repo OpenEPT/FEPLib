@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+source "Kconfig.zephyr"
+
+config FEPLIB_TEST_PM
+	bool "PM test hooks: pm_state_set() and a policy that sleeps on request"
+	select HAS_PM
+	help
+	  Lets native_sim run system power management for the PM marker tests
+	  (pm.conf), the way Zephyr's own PM tests do.
