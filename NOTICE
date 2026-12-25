@@ -1,0 +1,8 @@
+OpenEPT FEPLib - Firmware Energy Profiling Library
+Copyright 2024-2026 Dimitrije Lilic, Haris Turkmanovic and the OpenEPT contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Source/Examples/BareMetal/NucleoH755ziq_Lib_Example contains STM32CubeMX-generated
+code, STM32Cube HAL drivers and CMSIS files from STMicroelectronics and Arm. Those
+files keep the licenses stated in their own headers and LICENSE files.

@@ -1,0 +1,38 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * AD-APARD32690-SL (MAX32690, Cortex-M4): wiring for a real OpenEPT probe.
+ *
+ *   Arduino D1  P2.16  UART1 TX  -> probe RX
+ *   Arduino D0  P2.14  UART1 RX  <- probe TX
+ *   Arduino D2  P2.13  SYNC      -> probe SYNC
+ *   GND                          -- probe GND
+ *
+ * All three pins are switched to the 3.3 V I/O rail (VDDIOH). RX has a pull-up so the line
+ * idles high while no probe is connected.
+ * The Zephyr console stays on UART0 (SWD connector P9, jumpers P55 and P50 in position 2-3).
+ *
+ * No probe yet? Build with -DFILE_SUFFIX=emulator (see README.md).
+ */
+
+#include <zephyr/dt-bindings/gpio/adi-max32-gpio.h>
+
+&uart1a_tx_p2_16 {
+	power-source = <MAX32_VSEL_VDDIOH>;
+};
+
+&uart1a_rx_p2_14 {
+	power-source = <MAX32_VSEL_VDDIOH>;
+	bias-pull-up;
+};
+
+&arduino_serial {
+	current-speed = <115200>;
+	status = "okay";
+};
+
+/ {
+	zephyr,user {
+		feplib-uart = <&arduino_serial>;
+		feplib-sync-gpios = <&gpio2 13 (GPIO_ACTIVE_HIGH | MAX32_GPIO_VSEL_VDDIOH)>;
+	};
+};

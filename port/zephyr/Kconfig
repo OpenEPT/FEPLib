@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# OpenEPT FEPLib - Zephyr module configuration
+
+config FEPLIB
+	bool "OpenEPT Firmware Energy Profiling Library (FEPLib)"
+	help
+	  Mark energy points on an OpenEPT Energy Profiler Probe from
+	  application code (SYNC GPIO edge + name over UART).
+
+if FEPLIB
+
+config FEPLIB_ZEPHYR_PORT
+	bool "Zephyr UART/GPIO port and k_mutex OS layer"
+	default y
+	depends on SERIAL && GPIO
+	help
+	  Build feplib_port_zephyr / feplib_os_zephyr. Disable to provide
+	  your own port.
+
+config FEPLIB_MAX_PAYLOAD_LEN
+	int "Maximum energy point / info payload length"
+	range 1 97
+	default 97
+
+config FEPLIB_RESPONSE_TIMEOUT_MS
+	int "Probe reply timeout per byte (ms)"
+	default 1000
+
+config FEPLIB_HANDSHAKE_ATTEMPTS
+	int "START/STOP attempts before giving up (0 = forever)"
+	default 0
+	help
+	  How many times START/STOP is sent when the probe does not answer, or answers
+	  with a line other than "OK" (line noise). 0 retries until the probe answers "OK".
+
+config FEPLIB_TX_BUFFER
+	bool "Assemble each frame in RAM and send it with one write"
+	default y
+
+config FEPLIB_ARG_CHECKS
+	bool "Validate API arguments"
+	default y
+
+config FEPLIB_LEGACY_API
+	bool "FEPLib 1.x compatibility API (OpenEPT_ED_*)"
+	help
+	  The application must implement the OpenEPT_ED_Platform_* functions.
+
+endif # FEPLIB
