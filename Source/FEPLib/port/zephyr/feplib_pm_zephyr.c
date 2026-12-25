@@ -84,7 +84,12 @@ static void prv_record(enum pm_state state, uint8_t substate, bool exit)
 
 static void prv_state_entry(enum pm_state state)
 {
-    const struct pm_state_info *next = pm_state_next_get(arch_curr_cpu()->id);
+#if defined(CONFIG_SMP)
+    const uint8_t cpu = (uint8_t)arch_curr_cpu()->id;
+#else
+    const uint8_t cpu = 0u; /* arch_curr_cpu() is only declared on SMP builds */
+#endif
+    const struct pm_state_info *next = pm_state_next_get(cpu);
 
     entered_substate = (next != NULL) ? next->substate_id : 0u;
     prv_record(state, entered_substate, false);
