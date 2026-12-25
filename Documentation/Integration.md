@@ -148,7 +148,7 @@ manifest:
   projects:
     - name: feplib
       url: https://github.com/OpenEPT/FEPLib
-      revision: zephyr        # or a commit of the branch, to pin a version
+      revision: zephyr        # or a release, e.g. zephyr-v2.0.0, or a commit of the branch
       path: modules/lib/feplib
 ```
 

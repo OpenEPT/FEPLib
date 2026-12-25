@@ -23,6 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # feplib.h, CMakeLists.txt and library.json carry the same version; on a release
+      # tag, it is also the tag's.
+      - name: Version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            python3 Scripts/check_version.py --tag "$GITHUB_REF_NAME"
+          else
+            python3 Scripts/check_version.py
+          fi
+
       - name: Build and run unit tests
         run: |
           cmake -S Source/FEPLib -B build/tests -DFEPLIB_BUILD_TESTS=ON
@@ -190,3 +200,24 @@ jobs:
 
       - name: Commit and push the module
         run: bash Scripts/publish_zephyr_branch.sh "$RUNNER_TEMP/zephyr-module"
+
+  # A release tag vX.Y.Z on a publishing branch gets a twin, zephyr-vX.Y.Z, on the zephyr
+  # branch commit that carries the same module, for west manifests to pin. See
+  # Scripts/tag_zephyr_release.sh.
+  zephyr-tag:
+    name: Tag the zephyr branch release
+    needs: [host, cross, arduino, zephyr]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: zephyr-branch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag the zephyr branch commit
+        run: bash Scripts/tag_zephyr_release.sh "$GITHUB_REF_NAME"

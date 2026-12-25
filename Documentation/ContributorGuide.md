@@ -119,3 +119,22 @@ git fetch upstream
 git checkout master
 git merge upstream/master
 ```
+
+## Releases (maintainers)
+
+A release is a tag `vX.Y.Z` on master, following [semantic versioning](https://semver.org).
+
+1. Set the new version in all four places, in one commit on master:
+   - `Source/FEPLib/include/feplib.h`: `FEPLIB_VERSION_MAJOR`, `_MINOR`, `_PATCH` and `FEPLIB_VERSION_STRING`;
+   - `Source/FEPLib/CMakeLists.txt`: `project(feplib VERSION ...)`;
+   - `Source/FEPLib/library.json`: `"version"`.
+
+   `python3 Scripts/check_version.py` prints the version when they agree, and CI runs it on every push.
+2. Once CI has passed on that commit, tag it and push the tag:
+
+   ```bash
+   git tag -a v2.1.0 -m "FEPLib 2.1.0"
+   git push origin v2.1.0
+   ```
+
+CI then runs again on the tag. It fails if the tag and the files disagree. If they agree, it tags the matching commit of the `zephyr` branch as `zephyr-v2.1.0`, which west manifests use to pin the release (`Scripts/tag_zephyr_release.sh`). A pushed release tag is never moved: to fix a release, make a new one.
