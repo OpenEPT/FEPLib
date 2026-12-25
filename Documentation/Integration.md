@@ -52,6 +52,12 @@ Every function returns `feplib_status_t` (`FEPLIB_OK` = 0, errors are negative).
 
 **Thread safety.** With an OS layer, every call except `feplib_ep_mark()` takes the mutex, so names cannot interleave and SYNC edges stay paired with their names. `feplib_ep_mark()` takes no lock so it can run in an ISR. Do not call it at the same time as `feplib_ep()` on the same instance (the SYNC level would race).
 
+**Keep names short.** The SYNC edge carries the timestamp, so a name's length never affects timing accuracy. But it does affect the current you measure. Each energy point sends `1:<name>\r` over the UART, which is the name plus 3 bytes, at about 87 µs per byte at 115200 baud. The CPU stays awake for the whole transfer, because the ports write the UART by polling. That transfer shows on the graph as a short bump at run current after every energy point:
+- `tx_begin` (8 characters): 11 bytes, about 1 ms.
+- `PM suspend-to-idle/3 enter` (26 characters): 29 bytes, about 2.5 ms.
+
+Halving a name roughly halves its overhead. This matters most for points inside low-power phases, where the bump can be larger than the sleep current it sits on. Use `feplib_info()` for long text.
+
 ---
 
 ## Bare-metal
@@ -131,7 +137,11 @@ The STM32 HAL port uses blocking (polling) transfers, so the calling task occupi
 
 ## Zephyr
 
-FEPLib is a Zephyr module. The `zephyr` branch carries it on its own: the library, the Zephyr port, the samples and the ztest suite, without the other ports and examples. Add it to your `west.yml`:
+FEPLib is a Zephyr module. The `zephyr` branch carries it on its own: the library, the Zephyr port, the samples and the ztest suite, without the other ports and examples.
+
+### Add it to a west workspace
+
+Add a project to your manifest (`west.yml`):
 
 ```yaml
 manifest:
@@ -142,9 +152,20 @@ manifest:
       path: modules/lib/feplib
 ```
 
+In a workspace whose manifest is the zephyr repository itself (the usual `west init` workspace), put the same `manifest:` block into `zephyr/submanifests/feplib.yaml` instead. Then run `west update feplib`. The build system finds the module through west: applications need no `ZEPHYR_EXTRA_MODULES`.
+
+The samples and tests are in the module:
+
+```
+west build -b nucleo_l476rg modules/lib/feplib/samples/feplib_power_phases
+west twister -T modules/lib/feplib/tests -T modules/lib/feplib/samples -p native_sim/native/64
+```
+
 The `zephyr` branch is generated: CI exports it from `master` with [Scripts/export_zephyr_module.py](../Scripts/export_zephyr_module.py) after every push that passes, and adds one commit per change, never rewriting history, so a pinned commit stays valid. Each commit names its `master` commit in a `Source-Commit:` trailer. Send changes to `master`.
 
-The whole repository works as a module too (`zephyr/module.yml` at its root): use `revision: master`, or point `ZEPHYR_EXTRA_MODULES` at a checkout, as the examples do. Then:
+The whole repository works as a module too (`zephyr/module.yml` at its root): use `revision: master`, or point `ZEPHYR_EXTRA_MODULES` at a checkout, as the examples do.
+
+### Use it in an application
 
 `prj.conf`
 ```
@@ -177,6 +198,38 @@ static const feplib_cfg_t    fep_cfg = { &feplib_port_zephyr, (void *)&fep_hw,
 Kconfig options: `CONFIG_FEPLIB_MAX_PAYLOAD_LEN`, `CONFIG_FEPLIB_RESPONSE_TIMEOUT_MS`, `CONFIG_FEPLIB_HANDSHAKE_ATTEMPTS`, `CONFIG_FEPLIB_TX_BUFFER`, `CONFIG_FEPLIB_ARG_CHECKS`, `CONFIG_FEPLIB_LEGACY_API`, and `CONFIG_FEPLIB_ZEPHYR_PORT` (disable it to supply your own port).
 
 The Zephyr port uses the UART polling API, so it works with every UART driver. While waiting for the probe's reply, `read()` busy-polls with `k_yield()`. That only happens during `feplib_start()` / `feplib_stop()`.
+
+### Power management
+
+**Why.** In a Zephyr application the PM policy, not your code, puts the chip to sleep whenever the system goes idle. Energy points placed by hand show what the code meant to do. Power state markers show what the kernel did: which state it chose, when it entered and left it, and every wake-up in between, each at its exact time on the current graph. This is how to check that an idle period really reaches the deep state you expect, and to find wake-ups you did not expect, such as from a timer or a driver. Runtime PM on the probe UART keeps the measuring link itself from holding the chip awake or adding to its sleep current.
+
+**Energy points at power state transitions** (`CONFIG_FEPLIB_PM_STATE_MARKERS`, needs `CONFIG_PM`):
+
+```c
+feplib_start(&fep);
+feplib_zephyr_pm_markers_enable(&fep);   /* from now on, every power state entry and exit */
+...
+feplib_zephyr_pm_markers_disable();      /* sends the names still queued */
+```
+
+A PM notifier toggles SYNC when the system enters and leaves a power state. It runs in the idle thread with interrupts locked, so the edge is at the transition itself, and it only marks (`feplib_ep_mark()`). The names, `PM <state>/<substate> enter` and `... exit` (for example `PM suspend-to-idle/3 enter` for STOP2 on an STM32L4), are sent after the wake-up by a work item on the system work queue. The probe pairs edges and names in order (see [Protocol.md](Protocol.md)). The system work queue is cooperative by default (a build assertion checks it), so the names go out before any preemptible thread runs. An energy point from a cooperative thread or an ISR right after a wake-up could still arrive first and be paired with the wrong edge.
+
+Up to `CONFIG_FEPLIB_PM_STATE_MARKERS_QUEUE` transitions (default 8) wait for their names. When the queue is full, a transition is not marked at all, so the pairing stays right; `feplib_zephyr_pm_markers_dropped()` counts them. Each name, such as `PM suspend-to-idle/3 exit`, costs about 2.5 ms of CPU and UART time at 115200 baud, which shows on the graph after every wake-up (see *Keep names short* above).
+
+**UART runtime PM** (`CONFIG_FEPLIB_PM_DEVICE_RUNTIME`, on by default with `CONFIG_PM_DEVICE_RUNTIME`): the port calls `pm_device_runtime_get()` before each transfer and `pm_device_runtime_put_async()` after it. The UART suspends `CONFIG_FEPLIB_PM_UART_SUSPEND_DELAY_MS` (default 5 ms) after its last use; the delay keeps it active between a START/STOP request and the probe's reply. The power state markers suspend it as soon as their names are sent, so the delay never ends a sleep just to be marked again. It takes effect when runtime PM is enabled on the UART:
+
+```dts
+&usart1 {
+    zephyr,pm-device-runtime-auto;
+};
+
+/* Nothing drives TX while the UART is suspended: keep the probe's RX line idle. */
+&usart1_tx_pa9 {
+    bias-pull-up;
+};
+```
+
+[feplib_power_phases](../Source/Examples/Zephyr/feplib_power_phases/README.md) has a build with both (`-DEXTRA_CONF_FILE=pm.conf -DEXTRA_DTC_OVERLAY_FILE=pm.overlay`). The ztest suite tests the markers on `native_sim` (`feplib.zephyr.port.pm`).
 
 Ready-made overlays for the AD-APARD32690-SL (`apard32690/max32690/m4`), NUCLEO-H755ZI-Q (`nucleo_h755zi_q/stm32h755xx/m7`) and NUCLEO-L476RG (`nucleo_l476rg`) are in [Source/Examples/Zephyr/feplib_zephyr_example](../Source/Examples/Zephyr/feplib_zephyr_example/README.md). That folder also has a probe-less build for the APARD32690 and the NUCLEO-L476RG (`-DFILE_SUFFIX=emulator`). To test without a probe, see [Testing.md](Testing.md).
 

@@ -14,3 +14,14 @@ tests:
       - nucleo_l476rg
     integration_platforms:
       - native_sim/native/64
+
+  # System PM on native_sim: energy points at power state transitions.
+  feplib.zephyr.port.pm:
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim/native/64
+    extra_args:
+      - EXTRA_CONF_FILE=pm.conf
+      - EXTRA_DTC_OVERLAY_FILE=pm.overlay

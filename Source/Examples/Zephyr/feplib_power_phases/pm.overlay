@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Power management variant, with pm.conf. */
+
+/* Device runtime PM for the probe UART: suspended until FEPLib uses it. */
+&usart1 {
+	zephyr,pm-device-runtime-auto;
+};
+
+/* While USART1 is suspended nothing drives TX: keep the probe's RX line idle (high). */
+&usart1_tx_pa9 {
+	bias-pull-up;
+};

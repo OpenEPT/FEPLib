@@ -32,6 +32,8 @@ feplib_ep(&fep, "tx_end");
 * **Thread-safe when you need it:** optional FreeRTOS, Zephyr and pthread mutex layers. Bare-metal builds pay nothing for it.
 * **Small:** about 0.9 KB of flash on Cortex-M0+, no static RAM, no heap. Each frame goes out in a single driver `write()`.
 * **ISR-friendly:** `feplib_ep_mark()` costs one GPIO write; the name can follow later with `feplib_ep_name()`.
+* **Low measurement overhead:** the timestamp is the SYNC edge, so the name's UART transfer does not affect timing. Short names keep the awake time small, at about 87 µs per character at 115200 baud ([Integration guide](Documentation/Integration.md#api-in-one-minute)).
+* **Zephyr power management:** optional energy points at every power state entry and exit show what the PM policy actually did, and the probe UART can suspend between frames.
 * **Drop-in for 1.x:** the `OpenEPT_ED_*` API remains available through `compat/`.
 * Integrates through CMake, the Zephyr module system, PlatformIO, or STM32CubeIDE linked files. No copying of sources is needed.
 

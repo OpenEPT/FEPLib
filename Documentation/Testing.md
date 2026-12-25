@@ -28,6 +28,12 @@ It checks:
 - `feplib_ep_mark()` from a timer ISR, followed by `feplib_ep_name()`;
 - two threads sending energy points never interleave frames. The emulator forces a context switch after every byte, so this test fails if the mutex layer is broken.
 
+A second scenario, `feplib.zephyr.port.pm` (`pm.conf`, `pm.overlay`, `native_sim` only), runs the same suite with system and device PM enabled and adds the power state markers (`CONFIG_FEPLIB_PM_STATE_MARKERS`). A test policy enters the one power state of `pm.overlay` when a test asks for it, the way Zephyr's own PM tests do. The tests check that:
+
+- a sleep gives two SYNC edges, one before and one after the power state, and the names `PM suspend-to-idle/3 enter` and `... exit`, in order, before the sleeping thread runs again;
+- disabled markers send nothing and leave SYNC alone;
+- when the names cannot be sent and the queue fills up, the transitions that do not fit are not marked, and every edge that was made still gets its name, in order.
+
 Because the UART and GPIO are emulated, the same build runs anywhere.
 
 On the PC (Linux or WSL, using the host compiler):

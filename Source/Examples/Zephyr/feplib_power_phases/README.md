@@ -55,6 +55,26 @@ Remove jumper JP6 (IDD) and connect the probe's current input across its two pin
 
 If flashing fails because the chip is in STOP2, hold the board's RESET button while `west flash` connects, or copy `build/zephyr/zephyr.bin` to the `NOD_L476RG` USB drive.
 
+## Power management build
+
+```sh
+west build -b nucleo_l476rg Source/Examples/Zephyr/feplib_power_phases -- \
+    -DEXTRA_CONF_FILE=pm.conf -DEXTRA_DTC_OVERLAY_FILE=pm.overlay
+```
+
+**Why use it.** In a Zephyr application the kernel, not the code, decides when the chip sleeps: the PM policy picks a power state each time the system goes idle. Energy points placed by hand only show what the code meant to do. The power state markers show what Zephyr actually did: which state it chose, the exact moment it entered and left it, and every wake-up in between. A wake-up you did not expect, for example from a timer or a driver, shows on the graph as an extra enter/exit pair at its exact time. Runtime PM on the probe UART makes sure the measuring link itself is not what keeps the chip awake or adds to its sleep current.
+
+`pm.conf` and `pm.overlay` add two things on top of the phases:
+
+- **Power state markers** (`CONFIG_FEPLIB_PM_STATE_MARKERS`). Inside each `Deep sleep STOP2` phase, the graph also shows `PM suspend-to-idle/3 enter` and `PM suspend-to-idle/3 exit` (substate 3 is STOP2 on the STM32L4), marked by a PM notifier at the moment the chip enters and leaves STOP2. The names are sent after the wake-up, so they add a short UART bump after each exit.
+- **UART runtime PM** (`CONFIG_PM_DEVICE_RUNTIME`, `zephyr,pm-device-runtime-auto` on USART1). The probe UART is suspended 5 ms after each energy point, and right after the power state markers' names, and resumed for the next. A pull-up on PA9 keeps the probe's RX line idle meanwhile. At the end the console prints the UART's state (`suspended`) and how many transitions did not fit in the marker queue (normally 0).
+
+**What it looks like.** Recorded on a NUCLEO-L476RG, every 500 ms STOP2 phase holds two enter/exit pairs:
+- a short wake at +2 to +7 ms, when the UART suspends 5 ms after the phase's own energy point;
+- the real sleep from +12 ms to the end of the phase.
+
+The STOP2 floor is the same as without PM (0.137 mA vs 0.132 mA, the probe's floor). The phase average rises from 0.17 to 0.45 mA. Sending the four names takes about 10 ms at the 14.5 mA run current, and that time accounts for the rise. The cost of a name grows with its length; see [Integration.md](../../../../Documentation/Integration.md#api-in-one-minute).
+
 ## Notes
 
 - **Deep sleep.** `CONFIG_PM` lets Zephyr enter STOP0-2 when idle. `main.c` holds a lock that prevents this except in the deep sleep phase and after Program End, because the STOP modes stop the UART that FEPLib uses.
