@@ -31,9 +31,10 @@ or, in a workspace whose manifest is the zephyr repository itself (the usual
 west update feplib
 ```
 
-The build system finds the module through west; nothing else is needed. To pin a version,
-use a commit of this branch as `revision`: the branch only moves forward, so a pinned commit
-stays valid. Without west, add the checkout to `ZEPHYR_EXTRA_MODULES` instead.
+The build system finds the module through west; nothing else is needed. To pin a release,
+use its tag as `revision`: each FEPLib release `vX.Y.Z` is tagged on this branch as
+`zephyr-vX.Y.Z` (for example `revision: zephyr-v2.0.0`). Any commit of the branch works too:
+the branch only moves forward, so a pinned commit stays valid. Without west, add the checkout to `ZEPHYR_EXTRA_MODULES` instead.
 
 ## Use it in an application
 
