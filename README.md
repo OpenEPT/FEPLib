@@ -58,10 +58,10 @@ UART: 115200 baud, 8N1. See [Documentation/Protocol.md](Documentation/Protocol.m
 | `Source/FEPLib/test` | Host unit tests (mock port); `zephyr/`: Zephyr port tests against a probe emulator |
 | `Source/FEPLib/CMakeLists.txt`, `library.json` | CMake and PlatformIO integration |
 | `Source/Examples` | Example projects, grouped by environment |
-| `zephyr/module.yml` | Makes the repository a Zephyr module |
+| `zephyr/module.yml` | Makes the repository a Zephyr module. The generated `zephyr` branch carries the module on its own, for `west.yml` (see [Integration](Documentation/Integration.md#zephyr)) |
 | `Documentation` | Integration, porting and protocol guides, contributor guide, Doxygen configuration |
-| `Scripts` | Cross-compile checks used by CI; `probe_emulator.py`, a PC stand-in for the probe |
-| `.github/workflows` | CI: unit tests, Linux build, arm-none-eabi cross-compile, PlatformIO build, Zephyr tests and board builds |
+| `Scripts` | Cross-compile checks and the Linux pty test used by CI; `probe_emulator.py`, a PC stand-in for the probe; the export of the `zephyr` branch |
+| `.github/workflows` | CI: unit tests, Linux build and pty test, arm-none-eabi cross-compile, PlatformIO build, Zephyr tests and board builds; publishes the `zephyr` branch |
 
 ## Ports (`Source/FEPLib/port`)
 

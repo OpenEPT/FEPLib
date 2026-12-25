@@ -5,6 +5,10 @@ on:
   push:
   pull_request:
 
+# Read-only by default; the zephyr-branch job asks for write access itself.
+permissions:
+  contents: read
+
 env:
   ARM_GCC_RELEASE: '14.2.Rel1'
   FREERTOS_KERNEL_TAG: 'V11.1.0'
@@ -126,6 +130,25 @@ jobs:
         run: |
           west twister --inline-logs -v --outdir twister-out             -T ../feplib/Source/FEPLib/test/zephyr             -T ../feplib/Source/Examples/Zephyr             -p native_sim/native/64             -p apard32690/max32690/m4             -p nucleo_h755zi_q/stm32h755xx/m7             -p nucleo_l476rg
 
+      # The same tests and samples again, from the stand-alone module that the zephyr branch
+      # carries, so a layout mistake in the export fails here and is never published.
+      - name: Export the Zephyr module (content of the zephyr branch)
+        run: python3 feplib/Scripts/export_zephyr_module.py zephyr-module --ref "$GITHUB_REF_NAME"
+
+      - name: Twister on the exported module
+        working-directory: zephyrproject
+        run: |
+          west twister --inline-logs -v --outdir twister-module \
+            -T ../zephyr-module/tests -T ../zephyr-module/samples \
+            -p native_sim/native/64 -p apard32690/max32690/m4 \
+            -p nucleo_h755zi_q/stm32h755xx/m7 -p nucleo_l476rg
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zephyr-module
+          path: zephyr-module
+          retention-days: 7
+
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -134,3 +157,36 @@ jobs:
             zephyrproject/twister-out/**/build.log
             zephyrproject/twister-out/**/handler.log
             zephyrproject/twister-out/twister.json
+            zephyrproject/twister-module/**/build.log
+            zephyrproject/twister-module/**/handler.log
+            zephyrproject/twister-module/twister.json
+
+  # The zephyr branch: FEPLib as a stand-alone Zephyr module, for west manifests. One commit
+  # per push that changes the module, on top of the previous one (never force-pushed, so
+  # pinned revisions stay valid). See Scripts/publish_zephyr_branch.sh.
+  zephyr-branch:
+    name: Publish the zephyr branch
+    needs: [host, cross, arduino, zephyr]
+    # Pushes to these branches publish once CI passes. Drop the feature branch once it is
+    # merged into master. (A job's if: cannot read env, so the list lives here.)
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/feature/restructure-multi-os')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: zephyr-branch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: zephyr-module
+          path: ${{ runner.temp }}/zephyr-module
+
+      - name: Commit and push the module
+        run: bash Scripts/publish_zephyr_branch.sh "$RUNNER_TEMP/zephyr-module"

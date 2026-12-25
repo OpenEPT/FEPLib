@@ -131,18 +131,20 @@ The STM32 HAL port uses blocking (polling) transfers, so the calling task occupi
 
 ## Zephyr
 
-FEPLib is a Zephyr module (`zephyr/module.yml` at the repository root). Add it to your `west.yml`:
+FEPLib is a Zephyr module. The `zephyr` branch carries it on its own: the library, the Zephyr port, the samples and the ztest suite, without the other ports and examples. Add it to your `west.yml`:
 
 ```yaml
 manifest:
   projects:
     - name: feplib
       url: https://github.com/OpenEPT/FEPLib
-      revision: master
+      revision: zephyr        # or a commit of the branch, to pin a version
       path: modules/lib/feplib
 ```
 
-or point `ZEPHYR_EXTRA_MODULES` at a checkout, as the example does. Then:
+The `zephyr` branch is generated: CI exports it from `master` with [Scripts/export_zephyr_module.py](../Scripts/export_zephyr_module.py) after every push that passes, and adds one commit per change, never rewriting history, so a pinned commit stays valid. Each commit names its `master` commit in a `Source-Commit:` trailer. Send changes to `master`.
+
+The whole repository works as a module too (`zephyr/module.yml` at its root): use `revision: master`, or point `ZEPHYR_EXTRA_MODULES` at a checkout, as the examples do. Then:
 
 `prj.conf`
 ```
