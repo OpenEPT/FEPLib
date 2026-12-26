@@ -51,7 +51,7 @@ west flash
 
 The results appear on the board console. On the APARD32690 that is UART0 on the SWD connector P9, at 115200 baud: the virtual COM port of a MAX32625PICO. On the NUCLEO-L476RG it is the ST-LINK virtual COM port.
 
-CI runs the suite on `native_sim` on every push.
+CI runs the suite on `native_sim` on every push, against both Zephyr `main` and the latest Zephyr release (v4.5.1).
 
 ## 3. PC probe emulator (`Scripts/probe_emulator.py`)
 
