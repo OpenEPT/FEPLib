@@ -21,7 +21,8 @@ management:
   at the transition itself, so for example each STOP mode shows on the probe's graph;
 * with ``CONFIG_PM_DEVICE_RUNTIME``, the UART is resumed only while FEPLib uses it.
 
-FEPLib is licensed under the Apache-2.0 license.
+FEPLib is licensed under the Apache-2.0 license. Its CI tests the module against Zephyr's main
+branch and its latest release.
 
 Usage with Zephyr
 *****************

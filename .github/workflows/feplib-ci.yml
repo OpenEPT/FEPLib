@@ -12,9 +12,6 @@ permissions:
 env:
   ARM_GCC_RELEASE: '14.2.Rel1'
   FREERTOS_KERNEL_TAG: 'V11.1.0'
-  # Zephyr revision for the zephyr job. 'main' catches upstream API changes early; pin a
-  # release tag (e.g. 'v4.4.0') if main breaks the build for reasons outside FEPLib.
-  ZEPHYR_REF: 'main'
 
 jobs:
   host:
@@ -104,9 +101,18 @@ jobs:
           pip install --upgrade platformio
           pio run -d Source/Examples/Arduino/Esp12e_udp_example
 
+  # Zephyr main catches upstream API changes early; the latest release is what most users
+  # build with. Bump it when Zephyr releases. The main leg exports the module that the
+  # zephyr-branch job publishes.
   zephyr:
-    name: Zephyr port tests (native_sim) + board builds
+    name: Zephyr ${{ matrix.zephyr }}, port tests (native_sim) + board builds
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        zephyr: [main, v4.5.1]
+    env:
+      ZEPHYR_REF: ${{ matrix.zephyr }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -130,9 +136,12 @@ jobs:
           west update --narrow --fetch-opt=--depth=1
           pip install -r zephyr/scripts/requirements-base.txt                       -r zephyr/scripts/requirements-build-test.txt                       -r zephyr/scripts/requirements-run-test.txt
 
+      # Authenticated: anonymous GitHub API calls share a small per-IP limit on the runners.
       - name: Install Zephyr SDK (ARM toolchain)
         working-directory: zephyrproject
-        run: west sdk install -t arm-zephyr-eabi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: west sdk install -t arm-zephyr-eabi --personal-access-token "$GH_TOKEN"
 
       # native_sim runs the port tests; the boards are built only.
       - name: Twister
@@ -154,6 +163,7 @@ jobs:
             -p nucleo_h755zi_q/stm32h755xx/m7 -p nucleo_l476rg
 
       - uses: actions/upload-artifact@v7
+        if: matrix.zephyr == 'main'
         with:
           name: zephyr-module
           path: zephyr-module
@@ -162,7 +172,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: twister-out
+          name: twister-out-${{ matrix.zephyr }}
           path: |
             zephyrproject/twister-out/**/build.log
             zephyrproject/twister-out/**/handler.log
