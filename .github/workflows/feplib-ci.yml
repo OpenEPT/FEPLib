@@ -177,11 +177,9 @@ jobs:
   zephyr-branch:
     name: Publish the zephyr branch
     needs: [host, cross, arduino, zephyr]
-    # Pushes to these branches publish once CI passes. Drop the feature branch once it is
-    # merged into master. (A job's if: cannot read env, so the list lives here.)
-    if: >-
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/feature/restructure-multi-os')
+    # Pushes to master publish once CI passes. Keep in step with RELEASE_BRANCHES in
+    # Scripts/tag_zephyr_release.sh. (A job's if: cannot read env, so the branch is named here.)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: write

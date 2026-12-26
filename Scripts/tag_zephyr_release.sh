@@ -27,7 +27,7 @@ dry_run=${2:-}
 branch=zephyr
 remote=origin
 # Keep in step with the zephyr-branch job's if: in .github/workflows/feplib-ci.yml.
-RELEASE_BRANCHES="master feature/restructure-multi-os"
+RELEASE_BRANCHES="master"
 WAIT_S=${WAIT_S:-1800}
 POLL_S=30
 
