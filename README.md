@@ -19,7 +19,7 @@ manifest:
   projects:
     - name: feplib
       url: https://github.com/OpenEPT/FEPLib
-      revision: zephyr
+      revision: zephyr-v2.0.0   # FEPLib 2.0.0; "zephyr" follows every change
       path: modules/lib/feplib
 ```
 
@@ -31,10 +31,10 @@ or, in a workspace whose manifest is the zephyr repository itself (the usual
 west update feplib
 ```
 
-The build system finds the module through west; nothing else is needed. To pin a release,
-use its tag as `revision`: each FEPLib release `vX.Y.Z` is tagged on this branch as
-`zephyr-vX.Y.Z` (for example `revision: zephyr-v2.0.0`). Any commit of the branch works too:
-the branch only moves forward, so a pinned commit stays valid. Without west, add the checkout to `ZEPHYR_EXTRA_MODULES` instead.
+The build system finds the module through west; nothing else is needed. Each FEPLib release
+`vX.Y.Z` is tagged on this branch as `zephyr-vX.Y.Z`, so `revision: zephyr-v2.0.0` pins
+FEPLib 2.0.0. Use `revision: zephyr` to follow every change instead. Any commit of the
+branch works too: the branch only moves forward, so a pinned commit stays valid. Without west, add the checkout to `ZEPHYR_EXTRA_MODULES` instead.
 
 ## Use it in an application
 
