@@ -37,13 +37,18 @@ with the following content and run :command:`west update`:
      projects:
        - name: feplib
          url: https://github.com/OpenEPT/FEPLib.git
-         revision: zephyr
+         revision: zephyr-v2.0.0
          path: modules/lib/feplib # adjust the path as needed
 
+.. note::
+
+   The revision shown above is the latest release at the time of writing. Check the
+   `FEPLib tags`_ for the latest ``zephyr-vX.Y.Z`` release, or use ``zephyr`` to follow every
+   change.
+
 The ``zephyr`` branch holds the module alone (library, Zephyr port, samples and tests). It is
-generated from the main branch and only moves forward, so a commit of it can be used as a
-pinned revision. Each FEPLib release ``vX.Y.Z`` is tagged on it as ``zephyr-vX.Y.Z``; use
-such a tag as ``revision`` to pin a release. The `FEPLib tags`_ list every release.
+generated from the main branch and only moves forward, and each FEPLib release ``vX.Y.Z`` is
+tagged on it as ``zephyr-vX.Y.Z``.
 
 Enable the library with ``CONFIG_FEPLIB`` and name the UART connected to the probe and the SYNC
 pin on the ``zephyr,user`` node:
