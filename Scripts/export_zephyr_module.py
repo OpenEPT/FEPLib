@@ -86,7 +86,7 @@ manifest:
   projects:
     - name: feplib
       url: {url}
-      revision: zephyr
+      revision: zephyr-v{version}   # FEPLib {version}; "zephyr" follows every change
       path: modules/lib/feplib
 ```
 
@@ -98,10 +98,10 @@ or, in a workspace whose manifest is the zephyr repository itself (the usual
 west update feplib
 ```
 
-The build system finds the module through west; nothing else is needed. To pin a release,
-use its tag as `revision`: each FEPLib release `vX.Y.Z` is tagged on this branch as
-`zephyr-vX.Y.Z` (for example `revision: zephyr-v2.0.0`). Any commit of the branch works too:
-the branch only moves forward, so a pinned commit stays valid. Without west, add the checkout to `ZEPHYR_EXTRA_MODULES` instead.
+The build system finds the module through west; nothing else is needed. Each FEPLib release
+`vX.Y.Z` is tagged on this branch as `zephyr-vX.Y.Z`, so `revision: zephyr-v{version}` pins
+FEPLib {version}. Use `revision: zephyr` to follow every change instead. Any commit of the
+branch works too: the branch only moves forward, so a pinned commit stays valid. Without west, add the checkout to `ZEPHYR_EXTRA_MODULES` instead.
 
 ## Use it in an application
 
@@ -286,7 +286,12 @@ def main():
 
     (out / "zephyr").mkdir()
     (out / "zephyr" / "module.yml").write_text(MODULE_YML, encoding="utf-8")
-    (out / "README.md").write_text(README.format(ref=args.ref, url=REPO_URL, samples=rows),
+    version = re.search(r'^#define\s+FEPLIB_VERSION_STRING\s+"([^"]+)"',
+                        (LIB / "include" / "feplib.h").read_text(encoding="utf-8"), re.M)
+    if not version:
+        sys.exit("feplib.h: FEPLIB_VERSION_STRING not found")
+    (out / "README.md").write_text(README.format(ref=args.ref, url=REPO_URL, samples=rows,
+                                                 version=version.group(1)),
                                    encoding="utf-8")
 
     broken = check_links(out)
