@@ -5,9 +5,9 @@ OpenEPT Energy Profiler Probe from application code (a SYNC GPIO edge plus the p
 over UART), and see them on the probe's current and voltage graphs. It can also mark every
 power state entry and exit by itself.
 
-> **This branch is generated.** Every change to [feature/restructure-multi-os](https://github.com/OpenEPT/FEPLib/tree/feature/restructure-multi-os) that passes CI is
+> **This branch is generated.** Every change to [master](https://github.com/OpenEPT/FEPLib/tree/master) that passes CI is
 > exported here by the `zephyr-branch` job of `.github/workflows/feplib-ci.yml`. Open issues
-> and pull requests against `feature/restructure-multi-os`, not this branch. Each commit names the main-repository
+> and pull requests against `master`, not this branch. Each commit names the main-repository
 > commit it was made from in its `Source-Commit:` trailer.
 
 ## Add it to a west workspace
@@ -129,9 +129,9 @@ boards.
 
 ## Documentation
 
-[Integration](https://github.com/OpenEPT/FEPLib/blob/feature/restructure-multi-os/Documentation/Integration.md#zephyr) ·
-[Protocol](https://github.com/OpenEPT/FEPLib/blob/feature/restructure-multi-os/Documentation/Protocol.md) ·
-[Porting](https://github.com/OpenEPT/FEPLib/blob/feature/restructure-multi-os/Documentation/Porting.md) ·
-[Testing](https://github.com/OpenEPT/FEPLib/blob/feature/restructure-multi-os/Documentation/Testing.md)
+[Integration](https://github.com/OpenEPT/FEPLib/blob/master/Documentation/Integration.md#zephyr) ·
+[Protocol](https://github.com/OpenEPT/FEPLib/blob/master/Documentation/Protocol.md) ·
+[Porting](https://github.com/OpenEPT/FEPLib/blob/master/Documentation/Porting.md) ·
+[Testing](https://github.com/OpenEPT/FEPLib/blob/master/Documentation/Testing.md)
 
 Licensed under the Apache License 2.0: see `LICENSE` and `NOTICE`.

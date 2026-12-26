@@ -12,7 +12,7 @@ Energy points from two threads (`main` and a periodic "sensor" thread). FEPLib's
 
 On the NUCLEO-L476RG, remove jumper JP6 (IDD) and connect the probe's current input across its two pins: the probe then measures the STM32 supply alone. SYNC is not on the user LED because the LED current would be part of that measurement. With JP6 removed, the STM32 is powered only while the probe passes current across JP6, so flash with JP6 fitted (otherwise the ST-LINK reports that it failed to initialize the target).
 
-Wire GND as well as TX, RX and SYNC, and mind the power order and when to start recording: see [Connecting the probe](https://github.com/OpenEPT/FEPLib/blob/feature/restructure-multi-os/Documentation/Integration.md#connecting-the-probe).
+Wire GND as well as TX, RX and SYNC, and mind the power order and when to start recording: see [Connecting the probe](https://github.com/OpenEPT/FEPLib/blob/master/Documentation/Integration.md#connecting-the-probe).
 
 ```sh
 west build -b apard32690/max32690/m4 samples/feplib_zephyr_example
@@ -38,4 +38,4 @@ python Scripts/probe_emulator.py COM7      # the MAX32625PICO's virtual COM port
 
 For the NUCLEO-L476RG use `-b nucleo_l476rg`. `west flash` needs STM32CubeProgrammer; without it, copy `build/zephyr/zephyr.bin` to the board's `NOD_L476RG` USB drive.
 
-More options, including how to count SYNC edges with a USB-UART adapter, are in [Documentation/Testing.md](https://github.com/OpenEPT/FEPLib/blob/feature/restructure-multi-os/Documentation/Testing.md).
+More options, including how to count SYNC edges with a USB-UART adapter, are in [Documentation/Testing.md](https://github.com/OpenEPT/FEPLib/blob/master/Documentation/Testing.md).

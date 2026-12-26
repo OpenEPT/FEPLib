@@ -51,7 +51,7 @@ Wiring is the same as in [feplib_zephyr_example](../feplib_zephyr_example/README
 | Arduino D7 (PA8) | SYNC |
 | GND | GND |
 
-Remove jumper JP6 (IDD) and connect the probe's current input across its two pins. Flash with JP6 fitted: without it the STM32 is not powered. See [Connecting the probe](https://github.com/OpenEPT/FEPLib/blob/feature/restructure-multi-os/Documentation/Integration.md#connecting-the-probe) for the power order and when to start recording.
+Remove jumper JP6 (IDD) and connect the probe's current input across its two pins. Flash with JP6 fitted: without it the STM32 is not powered. See [Connecting the probe](https://github.com/OpenEPT/FEPLib/blob/master/Documentation/Integration.md#connecting-the-probe) for the power order and when to start recording.
 
 If flashing fails because the chip is in STOP2, hold the board's RESET button while `west flash` connects, or copy `build/zephyr/zephyr.bin` to the `NOD_L476RG` USB drive.
 
@@ -73,7 +73,7 @@ west build -b nucleo_l476rg samples/feplib_power_phases -- \
 - a short wake at +2 to +7 ms, when the UART suspends 5 ms after the phase's own energy point;
 - the real sleep from +12 ms to the end of the phase.
 
-The STOP2 floor is the same as without PM (0.137 mA vs 0.132 mA, the probe's floor). The phase average rises from 0.17 to 0.45 mA. Sending the four names takes about 10 ms at the 14.5 mA run current, and that time accounts for the rise. The cost of a name grows with its length; see [Integration.md](https://github.com/OpenEPT/FEPLib/blob/feature/restructure-multi-os/Documentation/Integration.md#api-in-one-minute).
+The STOP2 floor is the same as without PM (0.137 mA vs 0.132 mA, the probe's floor). The phase average rises from 0.17 to 0.45 mA. Sending the four names takes about 10 ms at the 14.5 mA run current, and that time accounts for the rise. The cost of a name grows with its length; see [Integration.md](https://github.com/OpenEPT/FEPLib/blob/master/Documentation/Integration.md#api-in-one-minute).
 
 ## Notes
 
