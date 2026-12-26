@@ -43,7 +43,7 @@ with the following content and run :command:`west update`:
 The ``zephyr`` branch holds the module alone (library, Zephyr port, samples and tests). It is
 generated from the main branch and only moves forward, so a commit of it can be used as a
 pinned revision. Each FEPLib release ``vX.Y.Z`` is tagged on it as ``zephyr-vX.Y.Z``; use
-such a tag as ``revision`` to pin a release.
+such a tag as ``revision`` to pin a release. The `FEPLib tags`_ list every release.
 
 Enable the library with ``CONFIG_FEPLIB`` and name the UART connected to the probe and the SYNC
 pin on the ``zephyr,user`` node:
@@ -89,6 +89,9 @@ References
 
 .. _OpenEPT:
    https://openept.net
+
+.. _FEPLib tags:
+   https://github.com/OpenEPT/FEPLib/tags
 
 .. _power phases sample:
    https://github.com/OpenEPT/FEPLib/tree/zephyr/samples/feplib_power_phases
