@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+name: feplib
+build:
+  cmake: Source/FEPLib/port/zephyr
+  kconfig: Source/FEPLib/port/zephyr/Kconfig

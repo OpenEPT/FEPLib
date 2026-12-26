@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * NUCLEO-L476RG without a probe: FEPLib talks to Scripts/probe_emulator.py on the PC.
+ *
+ * Selected with -DFILE_SUFFIX=emulator (together with prj_emulator.conf).
+ *
+ *   Probe link  USART2 (PA2/PA3), the ST-LINK virtual COM port, so the USB cable you
+ *               flash with is the only connection needed.
+ *   SYNC        green user LED LD2 (PA5): watch it blink.
+ *
+ * The Zephyr console is disabled in prj_emulator.conf because it shares USART2.
+ */
+
+/* PA5 is also SPI1 SCK on this board; SYNC needs it as a plain GPIO. */
+&spi1 {
+	status = "disabled";
+};
+
+/ {
+	zephyr,user {
+		feplib-uart = <&usart2>;
+		feplib-sync-gpios = <&gpioa 5 GPIO_ACTIVE_HIGH>;
+	};
+};

@@ -1,0 +1,22 @@
+# Build output
+build/
+**/build/
+Source/FEPLib/test/out/
+CMakeUserPresets.json
+
+# STM32CubeIDE build / generated folders
+Source/Examples/BareMetal/**/Debug/
+Source/Examples/BareMetal/**/Release/
+Source/Examples/BareMetal/**/Build/
+
+# PlatformIO
+.pio/
+
+# Doxygen output
+Documentation/FEPLib/Doxygen/output/
+
+# Local overrides (may contain Wi-Fi credentials etc.)
+platformio_override.ini
+
+# Python
+__pycache__/

@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * Virtual probe link, valid on any board: the emulated UART carries the frames to the
+ * probe emulator in src/main.c and SYNC drives an emulated GPIO the test can read back.
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	feplib_uart: feplib-uart-emul {
+		compatible = "zephyr,uart-emul";
+		current-speed = <115200>;
+		status = "okay";
+	};
+
+	feplib_gpio: feplib-gpio-emul {
+		compatible = "zephyr,gpio-emul";
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <8>;
+		status = "okay";
+	};
+
+	zephyr,user {
+		feplib-uart = <&feplib_uart>;
+		feplib-sync-gpios = <&feplib_gpio 0 GPIO_ACTIVE_HIGH>;
+	};
+};

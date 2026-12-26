@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+sample:
+  name: FEPLib power phases
+  description: On-chip workloads with distinct current draw, marked with energy points
+
+common:
+  tags: feplib
+  build_only: true
+
+tests:
+  sample.feplib.power_phases:
+    platform_allow:
+      - nucleo_l476rg
+    integration_platforms:
+      - nucleo_l476rg
+
+  sample.feplib.power_phases.pm:
+    platform_allow:
+      - nucleo_l476rg
+    integration_platforms:
+      - nucleo_l476rg
+    extra_args:
+      - EXTRA_CONF_FILE=pm.conf
+      - EXTRA_DTC_OVERLAY_FILE=pm.overlay

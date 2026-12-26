@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * NUCLEO-L476RG: wiring for a real OpenEPT probe.
+ *
+ *   Arduino D8  PA9   USART1 TX  -> probe RX
+ *   Arduino D2  PA10  USART1 RX  <- probe TX
+ *   Arduino D7  PA8   SYNC       -> probe SYNC
+ *   GND                          -- probe GND
+ *
+ * Current measurement: remove jumper JP6 (IDD) and connect the probe's current input
+ * across its two pins, so the probe measures the STM32 supply alone.
+ *
+ * SYNC is not on the user LED (PA5): the MCU sources the LED current, which would then
+ * show up in every IDD measurement.
+ *
+ * The Zephyr console stays on USART2, the ST-LINK virtual COM port.
+ *
+ * No probe yet? Build with -DFILE_SUFFIX=emulator (see README.md).
+ */
+
+/* Keep RX high while no probe is connected: a floating PA10 receives noise. */
+&usart1_rx_pa10 {
+	bias-pull-up;
+};
+
+/ {
+	zephyr,user {
+		feplib-uart = <&usart1>;
+		feplib-sync-gpios = <&gpioa 8 GPIO_ACTIVE_HIGH>;
+	};
+};

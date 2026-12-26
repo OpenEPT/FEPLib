@@ -1,0 +1,42 @@
+# FEPLib API reference. Run from this directory:
+#
+#   cd Documentation/FEPLib/Doxygen && doxygen
+#
+# Output: Documentation/FEPLib/Doxygen/output/html/index.html (git-ignored)
+
+PROJECT_NAME           = "OpenEPT FEPLib"
+PROJECT_NUMBER         = 2.0.0
+PROJECT_BRIEF          = "Firmware Energy Profiling Library"
+OUTPUT_DIRECTORY       = output
+
+INPUT                  = ../../README.md \
+                         ../../ContributorGuide.md \
+                         ../../Integration.md \
+                         ../../Porting.md \
+                         ../../Protocol.md \
+                         ../../../Source/FEPLib/include \
+                         ../../../Source/FEPLib/src \
+                         ../../../Source/FEPLib/compat \
+                         ../../../Source/FEPLib/port
+FILE_PATTERNS          = *.h *.c *.cpp *.md
+RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = ../../README.md
+
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = NO
+EXTRACT_STATIC         = NO
+TYPEDEF_HIDES_STRUCT   = NO
+MARKDOWN_SUPPORT       = YES
+SOURCE_BROWSER         = YES
+
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+PREDEFINED             = FEPLIB_CFG_TX_BUFFER=1
+
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_NO_PARAMDOC       = NO

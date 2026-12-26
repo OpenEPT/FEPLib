@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+sample:
+  name: FEPLib Zephyr example
+  description: Energy points from two threads, sent to an OpenEPT probe
+
+common:
+  tags: feplib
+  build_only: true
+
+tests:
+  sample.feplib.probe:
+    platform_allow:
+      - apard32690/max32690/m4
+      - nucleo_h755zi_q/stm32h755xx/m7
+      - nucleo_l476rg
+    integration_platforms:
+      - apard32690/max32690/m4
+      - nucleo_h755zi_q/stm32h755xx/m7
+      - nucleo_l476rg
+
+  sample.feplib.emulator:
+    platform_allow:
+      - apard32690/max32690/m4
+      - nucleo_l476rg
+    integration_platforms:
+      - apard32690/max32690/m4
+      - nucleo_l476rg
+    extra_args:
+      - FILE_SUFFIX=emulator

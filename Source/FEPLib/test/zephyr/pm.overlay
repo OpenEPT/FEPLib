@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* One power state, entered only when a test asks for it (see the policy in src/main.c). */
+
+/ {
+	cpus {
+		power-states {
+			feplib_test_sleep: feplib-test-sleep {
+				compatible = "zephyr,power-state";
+				power-state-name = "suspend-to-idle";
+				substate-id = <3>;
+			};
+		};
+	};
+};
+
+&cpu0 {
+	cpu-power-states = <&feplib_test_sleep>;
+};
