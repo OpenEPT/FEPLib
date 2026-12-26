@@ -129,6 +129,8 @@ A release is a tag `vX.Y.Z` on master, following [semantic versioning](https://s
    - `Source/FEPLib/CMakeLists.txt`: `project(feplib VERSION ...)`;
    - `Source/FEPLib/library.json`: `"version"`.
 
+   Also update the `zephyr-vX.Y.Z` examples in `README.md` and `Documentation/Integration.md`. The `zephyr` branch's README takes the version from `feplib.h` by itself.
+
    `python3 Scripts/check_version.py` prints the version when they agree, and CI runs it on every push.
 2. Once CI has passed on that commit, tag it and push the tag:
 

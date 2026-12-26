@@ -94,7 +94,7 @@ UART: 115200 baud, 8N1. See [Documentation/Protocol.md](Documentation/Protocol.m
 1. Pick a port (and an OS layer if several threads use FEPLib).
 2. Add FEPLib to your build:
    * **CMake:** `add_subdirectory(Source/FEPLib)` then link `feplib` and `feplib::port_<name>`.
-   * **Zephyr:** add the repository as a module, then set `CONFIG_FEPLIB=y`.
+   * **Zephyr:** add the `zephyr` branch to your west manifest (`revision: zephyr-v2.0.0` pins this release), then set `CONFIG_FEPLIB=y`.
    * **PlatformIO:** `lib_deps = FEPLib=symlink://<path>/Source/FEPLib`.
    * **STM32CubeIDE / other IDEs:** add `src/feplib.c` and the port's `.c` file, plus `include/` and the port folder to the include path.
 3. Initialize and mark points:

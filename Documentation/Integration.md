@@ -148,7 +148,7 @@ manifest:
   projects:
     - name: feplib
       url: https://github.com/OpenEPT/FEPLib
-      revision: zephyr        # or a release, e.g. zephyr-v2.0.0, or a commit of the branch
+      revision: zephyr-v2.0.0  # FEPLib 2.0.0; "zephyr" follows every change
       path: modules/lib/feplib
 ```
 
@@ -160,6 +160,8 @@ The samples and tests are in the module:
 west build -b nucleo_l476rg modules/lib/feplib/samples/feplib_power_phases
 west twister -T modules/lib/feplib/tests -T modules/lib/feplib/samples -p native_sim/native/64
 ```
+
+Each release `vX.Y.Z` is tagged on the `zephyr` branch as `zephyr-vX.Y.Z`; pin one for reproducible builds, or use `revision: zephyr` to follow every change.
 
 The `zephyr` branch is generated: CI exports it from `master` with [Scripts/export_zephyr_module.py](../Scripts/export_zephyr_module.py) after every push that passes, and adds one commit per change, never rewriting history, so a pinned commit stays valid. Each commit names its `master` commit in a `Source-Commit:` trailer. Send changes to `master`.
 
