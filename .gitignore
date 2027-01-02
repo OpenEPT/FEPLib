@@ -9,6 +9,9 @@ Source/Examples/BareMetal/**/Debug/
 Source/Examples/BareMetal/**/Release/
 Source/Examples/BareMetal/**/Build/
 
+# VScode
+.vscode/
+
 # PlatformIO
 .pio/
 
