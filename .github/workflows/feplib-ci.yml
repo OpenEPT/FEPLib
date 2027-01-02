@@ -101,6 +101,11 @@ jobs:
           pip install --upgrade platformio
           pio run -d Source/Examples/Arduino/Esp12e_udp_example
 
+      - name: Build Wi-Fi energy example (placeholder credentials)
+        run: |
+          cp Source/Examples/Arduino/Esp8266_wifi_energy/include/secrets.h.example Source/Examples/Arduino/Esp8266_wifi_energy/include/secrets.h
+          pio run -d Source/Examples/Arduino/Esp8266_wifi_energy
+
   # Zephyr main catches upstream API changes early; the latest release is what most users
   # build with. Bump it when Zephyr releases. The main leg exports the module that the
   # zephyr-branch job publishes.

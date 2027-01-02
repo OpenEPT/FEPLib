@@ -286,6 +286,11 @@ void setup() {
 
 Any `Stream` works (HardwareSerial, SoftwareSerial, `Serial1`...). Do not print debug text on the stream used for the probe.
 
+Examples for the ESP-12E (ESP8266):
+
+- [Esp12e_udp_example](../Source/Examples/Arduino/Esp12e_udp_example): alternates bursts of large and small UDP packets.
+- [Esp8266_wifi_energy](../Source/Examples/Arduino/Esp8266_wifi_energy/README.md): compares Wi-Fi rates, TX power limits and sleep modes, with a [report](../Source/Examples/Arduino/Esp8266_wifi_energy/WiFi_Energy_Report.md) of a measured run.
+
 ---
 
 ## Connecting the probe
