@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Auto-assign pull requests
+
+# Assigns every new pull request to the maintainer, so it shows up in their
+# assigned list and they are notified. CODEOWNERS already requests the software
+# team's review; this adds the assignee, which CODEOWNERS cannot do.
+#
+# pull_request_target runs in this repository's context, so the token can write
+# to pull requests opened from forks too. The job never checks out or runs the
+# pull request's code: it only calls the GitHub API with the PR number.
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+env:
+  ASSIGNEE: dimitrijelilicc
+
+jobs:
+  assign:
+    name: Assign maintainer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-assignee "$ASSIGNEE"
