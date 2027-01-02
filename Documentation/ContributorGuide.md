@@ -54,7 +54,7 @@ Coding rules:
 * Public functions are `feplib_*` and return `feplib_status_t`. Configuration macros are `FEPLIB_CFG_*`, with a default in `feplib_config.h` (and, for Zephyr, a Kconfig entry).
 * Document every public function, type and macro with Doxygen comments (`@brief`, `@param`, `@return`).
 * Keep the wire protocol compatible with the probe firmware ([Protocol.md](Protocol.md)). If you need a protocol change, open an issue in both FEPLib and OpenEPT-Firmware first.
-* Do not commit build output (`Debug/`, `build/`, `.pio/`) or credentials. Pass Wi-Fi passwords and similar values as build flags.
+* Do not commit build output (`Debug/`, `build/`, `.pio/`) or credentials. Pass Wi-Fi passwords and similar values as build flags, or keep them in a local file that git ignores (e.g. `include/secrets.h`). In that case, commit a template with placeholder values (`secrets.h.example`) and explain in the README how to use it.
 * Start every new source, build or script file with an SPDX license line, e.g. `/* SPDX-License-Identifier: Apache-2.0 */` or `# SPDX-License-Identifier: Apache-2.0`.
 
 ### Licensing of contributions
@@ -74,8 +74,10 @@ ctest --test-dir build/tests --output-on-failure
 # Bare-metal / FreeRTOS compile checks (arm-none-eabi-gcc on PATH)
 FREERTOS_DIR=/path/to/FreeRTOS-Kernel Scripts/check_cross_compile.sh
 
-# Arduino example
+# Arduino examples
 pio run -d Source/Examples/Arduino/Esp12e_udp_example
+# Needs include/secrets.h: copy include/secrets.h.example first if you do not have one
+pio run -d Source/Examples/Arduino/Esp8266_wifi_energy
 
 # Linux example (on Linux)
 cmake -S Source/Examples/Linux/feplib_linux_example -B build/linux && cmake --build build/linux
