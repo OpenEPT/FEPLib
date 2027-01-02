@@ -82,6 +82,7 @@ UART: 115200 baud, 8N1. See [Documentation/Protocol.md](Documentation/Protocol.m
 |---------|-------------|-------|
 | `BareMetal/NucleoH755ziq_Lib_Example` | NUCLEO-H755ZI-Q, STM32 HAL, no RTOS | STM32CubeIDE (import the project folder) |
 | `Arduino/Esp12e_udp_example` | ESP-12E (ESP8266), Wi-Fi UDP bursts | PlatformIO: `pio run` |
+| `Arduino/Esp8266_wifi_energy` | ESP-12E (ESP8266): current with different Wi-Fi rates, TX power limits and sleep modes, with a measured report | PlatformIO: copy `include/secrets.h.example` to `include/secrets.h`, then `pio run` |
 | `FreeRTOS/feplib_freertos_nucleo_l476rg` | NUCLEO-L476RG, STM32 HAL, FreeRTOS, two tasks | CMake: `cmake -G Ninja -S ... -B build` |
 | `FreeRTOS/feplib_power_phases_nucleo_l476rg` | FreeRTOS, NUCLEO-L476RG: the same power phases as `Zephyr/feplib_power_phases`, to compare the two | CMake: `cmake -G Ninja -S ... -B build` |
 | `Zephyr/feplib_zephyr_example` | Zephyr, two threads (AD-APARD32690-SL, NUCLEO-H755ZI-Q, NUCLEO-L476RG) | `west build -b apard32690/max32690/m4 ...` |
