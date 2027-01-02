@@ -1,0 +1,10 @@
+# Code owners for FEPLib.
+#
+# GitHub requests a review from the owners of the files a pull request changes, so the
+# software team is notified of every new pull request. The "Pr merging" ruleset requires
+# code-owner review, so a pull request also needs an approval from a member of the team
+# before it can be merged.
+#
+# See https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+* @OpenEPT/software-team
